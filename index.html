@@ -7,43 +7,72 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Gemini</title>
   <style>
+    :root {
+      --bg: #0b0b0d;
+      --surface: #18191c;
+      --surface-hover: #24262b;
+      --border: #2c2e33;
+      --text: #e8eaed;
+      --subtext: #8e918f;
+      --pill: rgba(24, 25, 28, 0.9);
+    }
+    body.light-mode {
+      --bg: #f8fafd;
+      --surface: #ffffff;
+      --surface-hover: #eef2f9;
+      --border: #dce1ea;
+      --text: #1f1f1f;
+      --subtext: #5f6368;
+      --pill: rgba(255, 255, 255, 0.92);
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
     body {
-      background: #0b0b0d; color: #e3e3e3; height: 100vh; width: 100vw;
+      background: var(--bg); color: var(--text); height: 100vh; width: 100vw;
       display: flex; flex-direction: column; justify-content: space-between;
       overflow: hidden; user-select: none; -webkit-user-select: none;
+      transition: background 0.3s ease, color 0.3s ease;
     }
-    .header { display: flex; justify-content: space-between; align-items: center; padding: 26px 22px 10px 22px; z-index: 5; }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 500; color: #fff; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 24px 20px 10px 20px; z-index: 5; }
+    .header-left, .header-right { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 500; }
     .sparkle { width: 24px; height: 24px; }
     .thinking .sparkle, .big-star { animation: spinStar 1.3s linear infinite; }
     @keyframes spinStar { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.2); } 100% { transform: rotate(360deg) scale(1); } }
-    .clock { font-size: 13px; color: #8e918f; margin-left: 8px; }
+    .clock { font-size: 12px; color: var(--subtext); margin-left: 4px; }
     .icon-btn {
-      background: #1a1b1e; border: 1px solid #2e3033; color: #c4c7c5;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
       width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
+    .icon-btn:active { transform: scale(0.92); }
+    .user-chip {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 500;
+      display: flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .user-dot { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #4285f4, #9b72cb); }
+
     .main-area { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 10px 24px; overflow-y: auto; }
     .greeting {
       font-size: 36px; font-weight: 500;
       background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px;
     }
-    .sub-greeting { font-size: 21px; color: #686b6e; }
+    .sub-greeting { font-size: 20px; color: var(--subtext); }
     .loader-box { display: none; align-items: center; gap: 14px; }
     .loader-box.active { display: flex; }
     .big-star { width: 36px; height: 36px; }
     .loader-label {
       font-size: 18px; font-weight: 500;
-      background: linear-gradient(90deg, #8ab4f8, #c58af9, #f28b82);
+      background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .result-box { display: none; flex-direction: column; gap: 14px; max-height: 100%; overflow-y: auto; }
     .result-box.active { display: flex; }
-    .visual-card { display: none; width: 100%; max-width: 310px; height: 165px; border-radius: 16px; object-fit: cover; border: 1px solid #2e3033; }
+    .visual-card { display: none; width: 100%; max-width: 310px; height: 165px; border-radius: 16px; object-fit: cover; border: 1px solid var(--border); }
     .visual-card.visible { display: block; }
-    .response-text { font-size: 19px; line-height: 1.5; color: #e8eaed; white-space: pre-wrap; }
-    .bottom-dock { position: relative; padding: 14px 20px 28px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .response-text { font-size: 19px; line-height: 1.5; white-space: pre-wrap; }
+
+    .bottom-dock { position: relative; padding: 14px 20px 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .wave {
       position: absolute; bottom: 0; left: 0; right: 0; height: 130px; pointer-events: none; opacity: 0.45; transition: all 0.4s ease;
       background: radial-gradient(ellipse at bottom, rgba(66,133,244,0.45), rgba(155,114,203,0.35), rgba(217,101,112,0.2), transparent 75%);
@@ -51,7 +80,7 @@
     .listening .wave { height: 220px; opacity: 1; animation: wavePulse 1.3s infinite alternate; }
     .speaking .wave { height: 185px; opacity: 0.85; animation: wavePulse 0.7s infinite alternate; }
     @keyframes wavePulse { 0% { transform: scaleY(0.95); } 100% { transform: scaleY(1.18); } }
-    .status-pill { font-size: 13px; color: #9aa0a6; background: rgba(26,27,30,0.9); padding: 6px 16px; border-radius: 20px; border: 1px solid #2e3033; z-index: 2; }
+    .status-pill { font-size: 13px; color: var(--subtext); background: var(--pill); padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border); z-index: 2; }
     .controls { display: flex; align-items: center; justify-content: center; gap: 20px; z-index: 2; }
     .mic-btn {
       width: 72px; height: 72px; border-radius: 50%; border: none; color: #fff;
@@ -61,8 +90,9 @@
     .listening .mic-btn { background: #ea4335; }
     .type-bar { display: none; width: 100%; max-width: 480px; gap: 8px; z-index: 3; }
     .type-bar.open { display: flex; }
-    .type-input { flex: 1; padding: 12px 16px; border-radius: 24px; border: 1px solid #3c4043; background: #1a1b1e; color: #fff; font-size: 16px; outline: none; }
+    .type-input { flex: 1; padding: 12px 16px; border-radius: 24px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 16px; outline: none; }
     .send-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: #4285f4; color: #fff; display: flex; align-items: center; justify-content: center; }
+
     @media (orientation: landscape) {
       .header { padding: 12px 28px 4px 28px; }
       .main-area { padding: 4px 36px; }
@@ -71,29 +101,63 @@
       .bottom-dock { padding: 8px 28px 14px 28px; flex-direction: row; justify-content: space-between; }
       .mic-btn { width: 60px; height: 60px; }
     }
-    .modal { position: fixed; inset: 0; background: #0b0b0d; padding: 26px 24px; display: none; flex-direction: column; gap: 14px; z-index: 20; overflow-y: auto; }
+
+    /* Slide-Out Menu & Settings Modals */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; z-index: 15; }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 290px; background: var(--surface);
+      border-right: 1px solid var(--border); padding: 26px 18px; display: flex; flex-direction: column;
+      gap: 16px; z-index: 20; transform: translateX(-100%); transition: transform 0.25s ease; overflow-y: auto;
+    }
+    .drawer.open { transform: translateX(0); }
+    .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--subtext); font-weight: 600; }
+    .menu-item {
+      display: flex; align-items: center; justify-content: space-between; padding: 12px 14px;
+      border-radius: 14px; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      font-size: 15px; font-weight: 500; cursor: pointer;
+    }
+    .menu-item.active-user {
+      border-color: #9b72cb;
+      background: linear-gradient(135deg, rgba(66,133,244,0.14), rgba(155,114,203,0.14));
+    }
+    .add-user-row { display: flex; gap: 8px; }
+    .small-input { flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; outline: none; }
+    .gem-btn {
+      padding: 10px 16px; border-radius: 12px; border: none; color: #fff; font-weight: 600; font-size: 14px; cursor: pointer;
+      background: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);
+    }
+    .modal { position: fixed; inset: 0; background: var(--bg); padding: 26px 24px; display: none; flex-direction: column; gap: 14px; z-index: 25; overflow-y: auto; }
     .modal.open { display: flex; }
-    label { color: #9aa0a6; font-size: 13px; }
-    input[type="text"], textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #2e3033; background: #1a1b1e; color: #fff; font-size: 15px; }
+    select, textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 15px; }
     textarea { height: 90px; resize: none; }
-    .toggle-row { display: flex; justify-content: space-between; align-items: center; background: #1a1b1e; padding: 14px; border-radius: 12px; border: 1px solid #2e3033; }
-    .btn-primary { padding: 14px; border-radius: 24px; border: none; background: #8ab4f8; color: #0b0b0d; font-size: 16px; font-weight: 600; }
-    .btn-danger { padding: 12px; border-radius: 24px; border: 1px solid #3c2525; background: transparent; color: #f28b82; font-size: 14px; }
+    .btn-danger { padding: 12px; border-radius: 24px; border: 1px solid #d96570; background: transparent; color: #d96570; font-size: 14px; cursor: pointer; }
   </style>
 </head>
 <body id="appBody">
   <div class="header">
-    <div class="brand">
-      <svg class="sparkle" viewBox="0 0 24 24">
-        <defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4285f4"/><stop offset="50%" stop-color="#9b72cb"/><stop offset="100%" stop-color="#d96570"/></linearGradient></defs>
-        <path fill="url(#g)" d="M12 1C12 7.5 16.5 12 23 12C16.5 12 12 16.5 12 23C12 16.5 7.5 12 1 12C7.5 12 12 7.5 12 1Z"/>
-      </svg>
-      <span>Gemini</span>
-      <span class="clock" id="liveClock"></span>
+    <div class="header-left">
+      <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="brand">
+        <svg class="sparkle" viewBox="0 0 24 24">
+          <defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4285f4"/><stop offset="50%" stop-color="#9b72cb"/><stop offset="100%" stop-color="#d96570"/></linearGradient></defs>
+          <path fill="url(#g)" d="M12 1C12 7.5 16.5 12 23 12C16.5 12 12 16.5 12 23C12 16.5 7.5 12 1 12C7.5 12 12 7.5 12 1Z"/>
+        </svg>
+        <span>Gemini</span>
+        <span class="clock" id="liveClock"></span>
+      </div>
     </div>
-    <button class="icon-btn" onclick="openSettings()">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-    </button>
+    <div class="header-right">
+      <button class="user-chip" onclick="openDrawer()">
+        <span class="user-dot"></span>
+        <span id="activeUserLabel">Jack</span>
+      </button>
+      <button class="icon-btn" onclick="openSettings()" aria-label="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
   </div>
 
   <div class="main-area">
@@ -125,64 +189,163 @@
     </div>
   </div>
 
+  <!-- Slide-Out Menu Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <div class="drawer" id="menuDrawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:18px;font-weight:600;">Menu</span>
+      <button class="icon-btn" onclick="closeDrawer()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+
+    <div class="section-title">Display</div>
+    <button class="menu-item" onclick="toggleFullscreen()">
+      <span id="fsLabel">Enter Fullscreen</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+    </button>
+
+    <div class="section-title">Users</div>
+    <div id="userList" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+    <div class="add-user-row">
+      <input type="text" class="small-input" id="newUserName" placeholder="New user name..." />
+      <button class="gem-btn" onclick="addUser()">Add</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
   <div class="modal" id="settingsModal">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h2 style="font-size:22px;font-weight:500;">Assistant Settings</h2>
+      <h2 style="font-size:22px;font-weight:500;">Settings</h2>
       <button class="icon-btn" onclick="saveSettings()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
-    <label>Your Name</label>
-    <input type="text" id="userNameInput" placeholder="Jack" />
-    <div class="toggle-row">
-      <div><div style="font-size:15px;font-weight:500;">Full-Screen Desk Stand Mode</div><div style="font-size:12px;color:#8e918f;">Optimized for laying sideways on a stand</div></div>
-      <input type="checkbox" id="deskModeToggle" style="width:22px;height:22px;" />
-    </div>
-    <label>Saved Memories</label>
-    <textarea id="memoryInput" placeholder="Things Gemini remembers about you..."></textarea>
-    <button class="btn-primary" onclick="saveSettings()">Save & Close</button>
-    <button class="btn-danger" onclick="clearChat()">Clear Current Chat</button>
+
+    <div class="section-title">Theme</div>
+    <select id="themeSelect">
+      <option value="dark">Gemini Dark Mode</option>
+      <option value="light">Gemini Light Mode</option>
+    </select>
+
+    <div class="section-title">AI Model</div>
+    <select id="modelSelect">
+      <option value="openai">Gemini Fast (Everyday Voice & Chat)</option>
+      <option value="openai-large">Gemini Pro (Deep Reasoning & Complex Tasks)</option>
+      <option value="searchgpt">Gemini Web Search (Live Info & Recipes)</option>
+    </select>
+
+    <div class="section-title" id="memoryOwnerLabel">Saved Memories</div>
+    <textarea id="memoryInput" placeholder="Things Gemini remembers for this user..."></textarea>
+
+    <button class="gem-btn" style="padding:14px;border-radius:24px;font-size:16px;" onclick="saveSettings()">Save & Close</button>
+    <button class="btn-danger" onclick="clearChat()">Clear Chat for Current User</button>
   </div>
   <script>
     var appBody = document.getElementById("appBody");
     var display = document.getElementById("display");
     var welcomeBox = document.getElementById("welcomeBox");
     var greetingTitle = document.getElementById("greetingTitle");
+    var activeUserLabel = document.getElementById("activeUserLabel");
     var loaderBox = document.getElementById("loaderBox");
     var resultBox = document.getElementById("resultBox");
     var visualCard = document.getElementById("visualCard");
     var statusEl = document.getElementById("status");
+    var menuDrawer = document.getElementById("menuDrawer");
+    var drawerBackdrop = document.getElementById("drawerBackdrop");
+    var userList = document.getElementById("userList");
+    var newUserName = document.getElementById("newUserName");
+    var fsLabel = document.getElementById("fsLabel");
     var modal = document.getElementById("settingsModal");
-    var userNameInput = document.getElementById("userNameInput");
-    var deskModeToggle = document.getElementById("deskModeToggle");
+    var themeSelect = document.getElementById("themeSelect");
+    var modelSelect = document.getElementById("modelSelect");
+    var memoryOwnerLabel = document.getElementById("memoryOwnerLabel");
     var memoryInput = document.getElementById("memoryInput");
     var liveClock = document.getElementById("liveClock");
     var typeBar = document.getElementById("typeBar");
     var textPrompt = document.getElementById("textPrompt");
 
     var isListening = false, transcript = "", chatHistory = [], recognition = null;
+    var users = JSON.parse(localStorage.getItem("gem_users") || '["Jack"]');
+    var currentUser = localStorage.getItem("gem_current_user") || users[0] || "Jack";
 
     setInterval(function() {
       liveClock.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }, 1000);
 
-    function applyPrefs() {
-      var name = localStorage.getItem("gemini_user_name") || "Jack";
-      userNameInput.value = name;
-      greetingTitle.textContent = "Hello, " + name;
-      deskModeToggle.checked = localStorage.getItem("gemini_desk_mode") === "true";
+    function applyState() {
+      greetingTitle.textContent = "Hello, " + currentUser;
+      activeUserLabel.textContent = currentUser;
+      var theme = localStorage.getItem("gem_theme") || "dark";
+      themeSelect.value = theme;
+      if (theme === "light") appBody.classList.add("light-mode");
+      else appBody.classList.remove("light-mode");
+      modelSelect.value = localStorage.getItem("gem_model") || "openai";
+      renderUsers();
     }
-    applyPrefs();
+    applyState();
+
+    function renderUsers() {
+      userList.innerHTML = "";
+      for (var i = 0; i < users.length; i++) {
+        (function(u) {
+          var btn = document.createElement("div");
+          btn.className = "menu-item" + (u === currentUser ? " active-user" : "");
+          btn.innerHTML = "<span>" + u + "</span><span style='font-size:12px;color:#9b72cb;'>" + (u === currentUser ? "Active" : "Switch") + "</span>";
+          btn.onclick = function() { switchUser(u); };
+          userList.appendChild(btn);
+        })(users[i]);
+      }
+    }
+
+    function addUser() {
+      var name = newUserName.value.trim();
+      if (!name) return;
+      if (users.indexOf(name) === -1) {
+        users.push(name);
+        localStorage.setItem("gem_users", JSON.stringify(users));
+      }
+      newUserName.value = "";
+      switchUser(name);
+    }
+
+    function switchUser(name) {
+      currentUser = name;
+      localStorage.setItem("gem_current_user", currentUser);
+      chatHistory = [];
+      resultBox.classList.remove("active");
+      visualCard.classList.remove("visible");
+      welcomeBox.style.display = "block";
+      applyState();
+      closeDrawer();
+    }
+
+    function openDrawer() { renderUsers(); menuDrawer.classList.add("open"); drawerBackdrop.classList.add("open"); }
+    function closeDrawer() { menuDrawer.classList.remove("open"); drawerBackdrop.classList.remove("open"); }
+
+    function toggleFullscreen() {
+      var doc = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (doc.requestFullscreen) doc.requestFullscreen();
+        else if (doc.webkitRequestFullscreen) doc.webkitRequestFullscreen();
+        fsLabel.textContent = "Exit Fullscreen";
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        fsLabel.textContent = "Enter Fullscreen";
+      }
+      closeDrawer();
+    }
 
     function openSettings() {
-      memoryInput.value = localStorage.getItem("gemini_memory") || "";
-      applyPrefs();
+      memoryOwnerLabel.textContent = "Saved Memories for " + currentUser;
+      memoryInput.value = localStorage.getItem("gem_mem_" + currentUser) || "";
+      applyState();
       modal.classList.add("open");
     }
 
     function saveSettings() {
-      localStorage.setItem("gemini_user_name", userNameInput.value.trim() || "Jack");
-      localStorage.setItem("gemini_desk_mode", deskModeToggle.checked ? "true" : "false");
-      localStorage.setItem("gemini_memory", memoryInput.value.trim());
-      applyPrefs();
+      localStorage.setItem("gem_theme", themeSelect.value);
+      localStorage.setItem("gem_model", modelSelect.value);
+      localStorage.setItem("gem_mem_" + currentUser, memoryInput.value.trim());
+      applyState();
       modal.classList.remove("open");
       statusEl.textContent = "Tap microphone to talk";
     }
@@ -191,7 +354,6 @@
       chatHistory = [];
       resultBox.classList.remove("active");
       visualCard.classList.remove("visible");
-      loaderBox.classList.remove("active");
       welcomeBox.style.display = "block";
       modal.classList.remove("open");
     }
@@ -283,9 +445,9 @@
       resultBox.classList.remove("active");
       loaderBox.classList.add("active");
 
-      var userName = localStorage.getItem("gemini_user_name") || "Jack";
-      var savedMemory = localStorage.getItem("gemini_memory") || "None yet.";
-      var sys = "You are Gemini, a smart voice assistant talking to " + userName + ". Current time: " + new Date().toString() + ". Saved facts: " + savedMemory + ". Never use emojis, asterisks, hashtags, or bullets. Keep answers concise and natural. If asked about food, recipes, animals, or places, end with [IMAGE: short English search term]. If asked to remember something, end with [SAVE_MEMORY: fact].";
+      var savedMemory = localStorage.getItem("gem_mem_" + currentUser) || "None yet.";
+      var chosenModel = localStorage.getItem("gem_model") || "openai";
+      var sys = "You are Gemini, a smart voice assistant talking to " + currentUser + ". Current time: " + new Date().toString() + ". Saved facts for " + currentUser + ": " + savedMemory + ". Never use emojis, asterisks, hashtags, or bullets. Keep answers concise and natural. If asked about food, recipes, animals, or places, end with [IMAGE: short English search term]. If asked to remember something, end with [SAVE_MEMORY: fact].";
 
       chatHistory.push({ role: "user", content: prompt });
       if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
@@ -295,15 +457,15 @@
         var res = await fetch(textUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ model: "openai", messages: [{ role: "system", content: sys }].concat(chatHistory) })
+          body: JSON.stringify({ model: chosenModel, messages: [{ role: "system", content: sys }].concat(chatHistory) })
         });
         var data = await res.json();
         var reply = data.choices[0].message.content || "Sorry, I could not get an answer.";
 
         var mem = reply.match(/\[SAVE_MEMORY:\s*(.*?)\]/i);
         if (mem) {
-          var prev = localStorage.getItem("gemini_memory") || "";
-          localStorage.setItem("gemini_memory", prev ? prev + "\n- " + mem[1] : "- " + mem[1]);
+          var prev = localStorage.getItem("gem_mem_" + currentUser) || "";
+          localStorage.setItem("gem_mem_" + currentUser, prev ? prev + "\n- " + mem[1] : "- " + mem[1]);
           reply = reply.replace(mem[0], "").trim();
         }
 
@@ -317,31 +479,27 @@
 
         reply = reply.replace(/[*#_]/g, "").trim();
         chatHistory.push({ role: "assistant", content: reply });
-        appBody.classList.remove("thinking");
-        loaderBox.classList.remove("active");
-        resultBox.classList.add("active");
-        display.textContent = reply;
-        speak(reply);
-      } catch (err) {
-        appBody.classList.remove("thinking");
-        loaderBox.classList.remove("active");
-        resultBox.classList.add("active");
-        display.textContent = "Connection error. Check Wi-Fi.";
-        statusEl.textContent = "Tap microphone to talk";
-      }
-    }
-
-    function speak(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      statusEl.textContent = "Speaking...";
-      appBody.classList.add("speaking");
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US";
-      u.onend = function() { appBody.classList.remove("speaking"); statusEl.textContent = "Tap microphone to talk"; };
-      u.onerror = function() { appBody.classList.remove("speaking"); statusEl.textContent = "Tap microphone to talk"; };
-      window.speechSynthesis.speak(u);
-    }
-  </script>
-</body>
-</html>
+appBody.classList.remove("thinking");
+loaderBox.classList.remove("active");
+resultBox.classList.add("active");
+display.textContent = reply;
+speak(reply);
+} catch (err) {
+appBody.classList.remove("thinking");
+loaderBox.classList.remove("active");
+resultBox.classList.add("active");
+display.textContent = "Connection error. Check Wi-Fi.";
+statusEl.textContent = "Tap microphone to talk";
+}
+}
+function speak(text) {
+if (!("speechSynthesis" in window)) return;
+window.speechSynthesis.cancel();
+statusEl.textContent = "Speaking...";
+appBody.classList.add("speaking");
+var u = new SpeechSynthesisUtterance(text);
+u.lang = "en-US";
+u.onend = function() { appBody.classList.remove("speaking"); statusEl.textContent = "Tap microphone to talk"; };
+u.onerror = function() { appBody.classList.remove("speaking"); statusEl.textContent = "Tap microphone to talk"; };
+window.speechSynthesis.speak(u);
+}
