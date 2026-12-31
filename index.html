@@ -10,375 +10,474 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      background: #0e0e10; color: #e3e3e3; height: 100vh; display: flex; flex-direction: column;
-      justify-content: space-between; overflow: hidden; user-select: none; -webkit-user-select: none;
+      background: #0b0b0d; color: #e3e3e3; height: 100vh; width: 100vw;
+      display: flex; flex-direction: column; justify-content: space-between;
+      overflow: hidden; user-select: none; -webkit-user-select: none;
+      transition: all 0.3s ease;
     }
-    /* Top Header */
+
+    /* Header */
     .header {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 44px 20px 12px 20px; z-index: 5;
+      padding: 28px 22px 10px 22px; z-index: 5; flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 500; color: #fff; }
-    .sparkle {
-      width: 22px; height: 22px;
-      background: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);
-      -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://w3.org"><path d="M12 1C12 7.5 16.5 12 23 12C16.5 12 12 16.5 12 23C12 16.5 7.5 12 1 12C7.5 12 12 7.5 12 1Z"/></svg>') no-repeat center;
-      mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://w3.org"><path d="M12 1C12 7.5 16.5 12 23 12C16.5 12 12 16.5 12 23C12 16.5 7.5 12 1 12C7.5 12 12 7.5 12 1Z"/></svg>') no-repeat center;
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 500; color: #fff; }
+    .sparkle-icon {
+      width: 24px; height: 24px; flex-shrink: 0;
+      transition: transform 0.6s ease;
     }
-    .clock { font-size: 12px; color: #8e918f; margin-left: 6px; }
-    .gear-btn {
-      background: #1e1f20; border: 1px solid #333537; color: #c4c7c5;
-      width: 38px; height: 38px; border-radius: 50%; font-size: 18px; cursor: pointer;
+    .thinking .sparkle-icon {
+      animation: spinStar 1.4s linear infinite;
     }
+    @keyframes spinStar {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.25); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .clock { font-size: 13px; color: #8e918f; margin-left: 8px; font-weight: 400; }
+    .icon-btn {
+      background: #1a1b1e; border: 1px solid #2e3033; color: #c4c7c5;
+      width: 40px; height: 40px; border-radius: 50%; display: flex;
+      align-items: center; justify-content: center; cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.92); background: #282a2e; }
 
-    /* Center Chat / Live Transcript Area */
+    /* Main Content Area */
     .main-area {
       flex: 1; display: flex; flex-direction: column; justify-content: center;
-      padding: 0 24px; overflow-y: auto; text-align: left;
+      padding: 10px 24px; overflow-y: auto; z-index: 2;
     }
     .greeting {
-      font-size: 32px; font-weight: 500; line-height: 1.25;
+      font-size: 36px; font-weight: 500; line-height: 1.2;
       background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
-    .sub-greeting { font-size: 22px; color: #5e6063; font-weight: 400; }
-    .response-text {
-      font-size: 19px; line-height: 1.55; color: #e3e3e3;
-      max-height: 52vh; overflow-y: auto; white-space: pre-wrap;
+    .sub-greeting { font-size: 22px; color: #686b6e; font-weight: 400; }
+
+    /* Thinking Loader */
+    .loader-box {
+      display: none; align-items: center; gap: 14px; padding: 16px 0;
+    }
+    .loader-box.active { display: flex; }
+    .big-loader-star {
+      width: 38px; height: 38px;
+      animation: spinStar 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    .loader-label {
+      font-size: 18px; font-weight: 500;
+      background: linear-gradient(90deg, #8ab4f8, #c58af9, #f28b82);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
 
-    /* Bottom Gemini Live Glow & Controls */
+    /* Visual Image Card + Response */
+    .result-container {
+      display: none; flex-direction: column; gap: 14px;
+      max-height: 100%; overflow-y: auto; padding-bottom: 10px;
+    }
+    .result-container.active { display: flex; }
+    .visual-card {
+      display: none; width: 100%; max-width: 320px; height: 170px;
+      border-radius: 16px; object-fit: cover; border: 1px solid #2e3033;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .visual-card.visible { display: block; }
+    .response-text {
+      font-size: 19px; line-height: 1.5; color: #e8eaed; white-space: pre-wrap;
+    }
+
+    /* Bottom Dynamic Wave & Controls */
     .bottom-dock {
-      position: relative; padding: 20px 20px 36px 20px;
-      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      position: relative; padding: 14px 20px 28px 20px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px; flex-shrink: 0;
     }
     .gemini-wave {
-      position: absolute; bottom: 0; left: 0; right: 0; height: 140px;
+      position: absolute; bottom: 0; left: 0; right: 0; height: 130px;
       background: radial-gradient(ellipse at bottom, rgba(66,133,244,0.45), rgba(155,114,203,0.35), rgba(217,101,112,0.2), transparent 75%);
-      pointer-events: none; opacity: 0.4; transition: all 0.3s ease;
+      pointer-events: none; opacity: 0.45; transition: all 0.4s ease;
     }
     .listening .gemini-wave {
-      height: 220px; opacity: 1;
-      animation: pulseWave 1.8s infinite alternate ease-in-out;
+      height: 230px; opacity: 1;
+      animation: waveMove 1.4s infinite alternate ease-in-out;
     }
-    @keyframes pulseWave {
-      0% { transform: scaleY(0.95); filter: hue-rotate(0deg); }
-      100% { transform: scaleY(1.15); filter: hue-rotate(30deg); }
+    .speaking .gemini-wave {
+      height: 190px; opacity: 0.85;
+      animation: waveSpeak 0.7s infinite alternate ease-in-out;
+    }
+    @keyframes waveMove {
+      0% { transform: scaleY(0.95) scaleX(0.98); filter: hue-rotate(0deg); }
+      100% { transform: scaleY(1.2) scaleX(1.04); filter: hue-rotate(35deg); }
+    }
+    @keyframes waveSpeak {
+      0% { transform: scaleY(0.9); }
+      100% { transform: scaleY(1.15); }
     }
 
     .status-pill {
-      font-size: 13px; color: #9aa0a6; background: rgba(30,31,32,0.85);
-      padding: 6px 14px; border-radius: 20px; border: 1px solid #333537; z-index: 2;
+      font-size: 13px; color: #9aa0a6; background: rgba(26,27,30,0.88);
+      padding: 6px 16px; border-radius: 20px; border: 1px solid #2e3033; z-index: 2;
     }
-
     .controls-row {
-      display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; z-index: 2;
+      display: flex; align-items: center; justify-content: center; gap: 20px; width: 100%; z-index: 2;
     }
     .mic-btn {
       width: 72px; height: 72px; border-radius: 50%; border: none;
-      background: linear-gradient(135deg, #4285f4, #9b72cb);
-      color: #fff; font-size: 28px; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 20px rgba(66,133,244,0.4); cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 24px rgba(66,133,244,0.45); cursor: pointer;
+      transition: transform 0.2s ease; -webkit-tap-highlight-color: transparent;
     }
+    .mic-btn:active { transform: scale(0.92); }
     .listening .mic-btn {
-      background: #ea4335; box-shadow: 0 4px 24px rgba(234,67,53,0.6);
+      background: #ea4335; box-shadow: 0 4px 28px rgba(234,67,53,0.7);
+      animation: pulseBtn 1.2s infinite;
     }
-    .kbd-btn {
-      width: 46px; height: 46px; border-radius: 50%; border: 1px solid #333537;
-      background: #1e1f20; color: #c4c7c5; font-size: 18px; cursor: pointer;
+    @keyframes pulseBtn {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+      100% { transform: scale(1); }
     }
 
-    /* Quick Type Bar (Fallback if iOS Home Screen blocks mic) */
-    .type-bar {
-      display: none; width: 100%; gap: 8px; z-index: 3;
-    }
+    /* Type Bar */
+    .type-bar { display: none; width: 100%; max-width: 500px; gap: 8px; z-index: 3; }
     .type-bar.open { display: flex; }
     .type-input {
       flex: 1; padding: 12px 16px; border-radius: 24px; border: 1px solid #3c4043;
-      background: #1e1f20; color: #fff; font-size: 16px; outline: none;
+      background: #1a1b1e; color: #fff; font-size: 16px; outline: none;
     }
     .send-btn {
-      padding: 0 18px; border-radius: 24px; border: none; background: #4285f4;
-      color: #fff; font-weight: 600; font-size: 15px; cursor: pointer;
+      width: 44px; height: 44px; border-radius: 50%; border: none; background: #4285f4;
+      color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    /* Landscape / Laying Desk Stand Mode */
+    @media (orientation: landscape) {
+      .header { padding: 14px 28px 6px 28px; }
+      .main-area { padding: 4px 36px; }
+      .greeting { font-size: 30px; }
+      .sub-greeting { font-size: 18px; }
+      .result-container.active { flex-direction: row; align-items: center; gap: 20px; }
+      .visual-card { width: 220px; height: 145px; flex-shrink: 0; }
+      .bottom-dock { padding: 8px 28px 16px 28px; flex-direction: row; justify-content: space-between; }
+      .mic-btn { width: 60px; height: 60px; }
+    }
+    body.desk-mode {
+      border: 1px solid #222428;
     }
 
     /* Settings Modal */
     .modal {
-      position: fixed; inset: 0; background: #0e0e10; padding: 40px 24px;
+      position: fixed; inset: 0; background: #0b0b0d; padding: 28px 24px;
       display: none; flex-direction: column; gap: 14px; z-index: 20; overflow-y: auto;
     }
     .modal.open { display: flex; }
-    .modal h2 { font-size: 22px; color: #fff; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .modal h2 { font-size: 22px; color: #fff; font-weight: 500; }
     label { color: #9aa0a6; font-size: 13px; font-weight: 500; }
-    input, textarea {
-      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #333537;
-      background: #1e1f20; color: #fff; font-size: 15px;
+    input[type="text"], textarea {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #2e3033;
+      background: #1a1b1e; color: #fff; font-size: 15px; outline: none;
     }
-    textarea { height: 110px; resize: none; }
-    .btn {
+    textarea { height: 95px; resize: none; }
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #1a1b1e; padding: 14px; border-radius: 12px; border: 1px solid #2e3033;
+    }
+    .btn-primary {
       padding: 14px; border-radius: 24px; border: none; background: #8ab4f8;
-      color: #0e0e10; font-size: 16px; font-weight: 600; cursor: pointer;
+      color: #0b0b0d; font-size: 16px; font-weight: 600; cursor: pointer;
     }
-    .btn-secondary {
-      padding: 12px; border-radius: 24px; border: 1px solid #333537; background: transparent;
-      color: #f28b82; font-size: 14px; font-weight: 600; cursor: pointer;
+    .btn-danger {
+      padding: 12px; border-radius: 24px; border: 1px solid #3c2525; background: transparent;
+      color: #f28b82; font-size: 14px; font-weight: 500; cursor: pointer;
     }
-    .note { color: #8e918f; font-size: 12px; line-height: 1.45; }
   </style>
 </head>
-<body>
+<body id="appBody">
 
   <div class="header">
     <div class="brand">
-      <div class="sparkle"></div>
+      <svg class="sparkle-icon" viewBox="0 0 24 24">
+        <defs>
+          <linearGradient id="gemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4285f4"/>
+            <stop offset="50%" stop-color="#9b72cb"/>
+            <stop offset="100%" stop-color="#d96570"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#gemGrad)" d="M12 1C12 7.5 16.5 12 23 12C16.5 12 12 16.5 12 23C12 16.5 7.5 12 1 12C7.5 12 12 7.5 12 1Z"/>
+      </svg>
       <span>Gemini</span>
       <span class="clock" id="liveClock"></span>
     </div>
-    <button class="gear-btn" onclick="openSettings()">⚙️</button>
+    <button class="icon-btn" onclick="openSettings()" aria-label="Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
   </div>
 
   <div class="main-area" id="mainArea">
     <div id="welcomeBox">
-      <div class="greeting">Hello</div>
+      <div class="greeting" id="greetingTitle">Hello, Jack</div>
       <div class="sub-greeting">How can I help you today?</div>
     </div>
-    <div class="response-text" id="display" style="display:none;"></div>
-  </div>
 
-  <div class="bottom-dock" id="bottomDock">
-    <div class="gemini-wave"></div>
-    <div class="status-pill" id="status">Tap mic to talk</div>
+Gemini is thinking...
+Tap microphone to talk
+Assistant Settings
 
-    <div class="type-bar" id="typeBar">
-      <input type="text" class="type-input" id="textPrompt" placeholder="Ask Gemini..." />
-      <button class="send-btn" onclick="sendTyped()">Send</button>
-    </div>
 
-    <div class="controls-row">
-      <button class="kbd-btn" onclick="toggleTypeBar()" title="Type instead">⌨️</button>
-      <button class="mic-btn" id="micBtn" onclick="toggleListen()">🎙️</button>
-      <button class="kbd-btn" onclick="stopSpeaking()" title="Stop speaking">⏹️</button>
-    </div>
-  </div>
 
-  <div class="modal" id="settingsModal">
-    <h2>Gemini Settings</h2>
-    <label>Google Gemini API Key (Free Tier)</label>
-    <input type="password" id="apiKeyInput" placeholder="Paste your Gemini API key..." />
-    <label>Saved Memories (Auto-updated when you say "Remember...")</label>
-    <textarea id="memoryInput" placeholder="Things Gemini remembers about you..."></textarea>
-    <button class="btn" onclick="saveSettings()">Save & Close</button>
-    <button class="btn-secondary" onclick="clearChat()">Clear Conversation</button>
-    <p class="note">
-      <strong>Important iPhone 7 Tip:</strong> Apple blocks voice recognition inside Home Screen web apps on iOS 15. For hands-free voice, keep this page open in the regular <strong>Safari app</strong> and lock it with Guided Access. If using from the Home Screen icon, tap the ⌨️ keyboard button and use the iPhone keyboard's built-in dictation mic!
-    </p>
-  </div>
-   <script>
-    var display = document.getElementById("display");
-    var welcomeBox = document.getElementById("welcomeBox");
-    var statusEl = document.getElementById("status");
-    var bottomDock = document.getElementById("bottomDock");
-    var modal = document.getElementById("settingsModal");
-    var apiKeyInput = document.getElementById("apiKeyInput");
-    var memoryInput = document.getElementById("memoryInput");
-    var liveClock = document.getElementById("liveClock");
-    var typeBar = document.getElementById("typeBar");
-    var textPrompt = document.getElementById("textPrompt");
 
-    var isListening = false;
-    var transcript = "";
-    var chatHistory = [];
-    var recognition = null;
 
-    if (apiKeyInput) {
-      apiKeyInput.style.display = "none";
-    }
 
-    function updateClock() {
-      var now = new Date();
-      liveClock.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
+Your Name (So Gemini knows who you are)
+Full-Screen Desk Stand Mode
+Optimized for laying sideways on a stand
 
-    memoryInput.value = localStorage.getItem("gemini_memory") || "";
-    statusEl.textContent = "Tap mic to talk";
 
-    function openSettings() {
-      memoryInput.value = localStorage.getItem("gemini_memory") || "";
-      modal.classList.add("open");
-    }
-
-    function saveSettings() {
-      localStorage.setItem("gemini_memory", memoryInput.value.trim());
-      modal.classList.remove("open");
-      statusEl.textContent = "Tap mic to talk";
-    }
-
-    function clearChat() {
-      chatHistory = [];
-      display.style.display = "none";
-      welcomeBox.style.display = "block";
-      modal.classList.remove("open");
-    }
-
-    function toggleTypeBar() {
-      typeBar.classList.toggle("open");
-      if (typeBar.classList.contains("open")) {
-        textPrompt.focus();
-      }
-    }
-
-    function stopSpeaking() {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-      statusEl.textContent = "Tap mic to talk";
-    }
-
-    function sendTyped() {
-      var val = textPrompt.value.trim();
-      if (!val) return;
-      textPrompt.value = "";
-      typeBar.classList.remove("open");
-      showText(val);
-      askAI(val);
-    }
-
-    function showText(txt) {
-      welcomeBox.style.display = 'none';
-      display.style.display = 'block';
-      display.textContent = txt;
-    }
-
-    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRec) {
-      try {
-        recognition = new SpeechRec();
-        recognition.lang = "en-US";
-        recognition.interimResults = true;
-        recognition.continuous = false;
-
-        recognition.onresult = function(event) {
-          var text = "";
-          for (var i = 0; i < event.results.length; i++) {
-            text += event.results[i][0].transcript;
-          }
-          transcript = text;
-          showText(transcript);
-        };
-
-        recognition.onerror = function() {
-          isListening = false;
-          bottomDock.classList.remove("listening");
-          statusEl.textContent = "Mic blocked — open in Safari or tap keyboard";
-        };
-
-        recognition.onend = function() {
-          if (isListening) {
-            isListening = false;
-            bottomDock.classList.remove("listening");
-            if (transcript.trim()) {
-              askAI(transcript.trim());
-            } else {
-              statusEl.textContent = "Tap mic to talk";
-            }
-          }
-        };
-      } catch (e) {
-        recognition = null;
-      }
-    }
-
-    function toggleListen() {
-      stopSpeaking();
-
-      if (!recognition) {
-        statusEl.textContent = "Open in Safari for voice, or tap keyboard";
-        toggleTypeBar();
-        return;
-      }
-
-      if (isListening) {
-        recognition.stop();
-      } else {
-        transcript = "";
-        showText("Listening...");
-        statusEl.textContent = "Listening... Tap mic when done";
-        isListening = true;
-        bottomDock.classList.add("listening");
-        try {
-          recognition.start();
-        } catch (err) {
-          isListening = false;
-          bottomDock.classList.remove("listening");
-          statusEl.textContent = "Open in Safari for voice, or tap keyboard";
-          toggleTypeBar();
-        }
-      }
-    }
-
-    async function askAI(prompt) {
-      statusEl.textContent = "Thinking...";
-      var savedMemory = localStorage.getItem("gemini_memory") || "None yet.";
-      var currentDateTime = new Date().toString();
-
-      chatHistory.push({ role: "user", content: prompt });
-      if (chatHistory.length > 10) {
-        chatHistory = chatHistory.slice(-10);
-      }
-
-      var systemPrompt = "You are a smart personal voice assistant. Current date and time: " + currentDateTime + ". Saved facts about the user: " + savedMemory + ". Keep spoken answers concise, warm, and natural without asterisks or bullet symbols. If the user asks you to remember something, add [SAVE_MEMORY: concise fact] at the very end.";
-
-      var messages = [{ role: "system", content: systemPrompt }].concat(chatHistory);
-      var apiUrl = "https" + "://text.pollinations" + ".ai/openai";
-
-      try {
-        var res = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: "openai",
-            messages: messages
-          })
-        });
-
-        var data = await res.json();
-        var reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "Sorry, I could not get an answer.";
-
-        var memMatch = reply.match(/\[SAVE_MEMORY:\s*(.*?)\]/i);
-        if (memMatch) {
-          var newFact = memMatch[1].trim();
-          var existing = localStorage.getItem("gemini_memory") || "";
-          var updated = existing ? existing + "\n- " + newFact : "- " + newFact;
-          localStorage.setItem("gemini_memory", updated);
-          reply = reply.replace(memMatch[0], "").trim();
-        }
-
-        chatHistory.push({ role: "assistant", content: reply });
-        showText(reply);
-        speak(reply);
-      } catch (err) {
-        statusEl.textContent = "Network error — check Wi-Fi";
-      }
-    }
-
-    function speak(text) {
-      if (!("speechSynthesis" in window)) {
-        statusEl.textContent = "Tap mic to talk";
-        return;
-      }
-      statusEl.textContent = "Speaking...";
-      var utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "en-US";
-      utterance.onend = function() {
-        statusEl.textContent = "Tap mic to talk";
-      };
-      window.speechSynthesis.speak(utterance);
-    }
-  </script>
-</body>
-</html>
-
+Saved Memories (Auto-updated when you say "Remember...")
+Save & Close
+Clear Current Chat
+var appBody = document.getElementById("appBody");
+var display = document.getElementById("display");
+var welcomeBox = document.getElementById("welcomeBox");
+var greetingTitle = document.getElementById("greetingTitle");
+var loaderBox = document.getElementById("loaderBox");
+var resultContainer = document.getElementById("resultContainer");
+var visualCard = document.getElementById("visualCard");
+var statusEl = document.getElementById("status");
+var modal = document.getElementById("settingsModal");
+var userNameInput = document.getElementById("userNameInput");
+var deskModeToggle = document.getElementById("deskModeToggle");
+var memoryInput = document.getElementById("memoryInput");
+var liveClock = document.getElementById("liveClock");
+var typeBar = document.getElementById("typeBar");
+var textPrompt = document.getElementById("textPrompt");
+var isListening = false;
+var transcript = "";
+var chatHistory = [];
+var recognition = null;
+function updateClock() {
+var now = new Date();
+liveClock.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+setInterval(updateClock, 1000);
+updateClock();
+function applyPreferences() {
+var savedName = localStorage.getItem("gemini_user_name") || "Jack";
+userNameInput.value = savedName;
+greetingTitle.textContent = "Hello, " + savedName;
+var isDesk = localStorage.getItem("gemini_desk_mode") === "true";
+deskModeToggle.checked = isDesk;
+if (isDesk) {
+appBody.classList.add("desk-mode");
+} else {
+appBody.classList.remove("desk-mode");
+}
+}
+applyPreferences();
+function openSettings() {
+memoryInput.value = localStorage.getItem("gemini_memory") || "";
+applyPreferences();
+modal.classList.add("open");
+}
+function saveSettings() {
+var cleanName = userNameInput.value.trim() || "Jack";
+localStorage.setItem("gemini_user_name", cleanName);
+localStorage.setItem("gemini_desk_mode", deskModeToggle.checked ? "true" : "false");
+localStorage.setItem("gemini_memory", memoryInput.value.trim());
+applyPreferences();
+modal.classList.remove("open");
+statusEl.textContent = "Tap microphone to talk";
+}
+function clearChat() {
+chatHistory = [];
+resultContainer.classList.remove("active");
+visualCard.classList.remove("visible");
+loaderBox.classList.remove("active");
+welcomeBox.style.display = "block";
+modal.classList.remove("open");
+}
+function toggleTypeBar() {
+typeBar.classList.toggle("open");
+if (typeBar.classList.contains("open")) {
+textPrompt.focus();
+}
+}
+function unlockSpeech() {
+if ("speechSynthesis" in window) {
+window.speechSynthesis.cancel();
+var silent = new SpeechSynthesisUtterance("");
+window.speechSynthesis.speak(silent);
+}
+}
+function stopSpeaking() {
+if ("speechSynthesis" in window) {
+window.speechSynthesis.cancel();
+}
+appBody.classList.remove("speaking");
+statusEl.textContent = "Tap microphone to talk";
+}
+function sendTyped() {
+var val = textPrompt.value.trim();
+if (!val) return;
+unlockSpeech();
+textPrompt.value = "";
+typeBar.classList.remove("open");
+showUserSpeech(val);
+askAI(val);
+}
+function showUserSpeech(txt) {
+welcomeBox.style.display = "none";
+loaderBox.classList.remove("active");
+visualCard.classList.remove("visible");
+resultContainer.classList.add("active");
+display.textContent = txt;
+}
+var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRec) {
+try {
+recognition = new SpeechRec();
+recognition.lang = "en-US";
+recognition.interimResults = true;
+recognition.continuous = false;
+recognition.onresult = function(event) {
+var text = "";
+for (var i = 0; i < event.results.length; i++) {
+text += event.results[i][0].transcript;
+}
+transcript = text;
+showUserSpeech(transcript);
+};
+recognition.onerror = function() {
+isListening = false;
+appBody.classList.remove("listening");
+statusEl.textContent = "Mic blocked — open in Safari or tap keyboard";
+};
+recognition.onend = function() {
+if (isListening) {
+isListening = false;
+appBody.classList.remove("listening");
+if (transcript.trim()) {
+askAI(transcript.trim());
+} else {
+statusEl.textContent = "Tap microphone to talk";
+}
+}
+};
+} catch (e) {
+recognition = null;
+}
+}
+function toggleListen() {
+unlockSpeech();
+appBody.classList.remove("speaking");
+if (!recognition) {
+statusEl.textContent = "Tap keyboard below to type";
+toggleTypeBar();
+return;
+}
+if (isListening) {
+recognition.stop();
+} else {
+transcript = "";
+showUserSpeech("Listening...");
+statusEl.textContent = "Listening... Tap mic when done";
+isListening = true;
+appBody.classList.add("listening");
+try {
+recognition.start();
+} catch (err) {
+isListening = false;
+appBody.classList.remove("listening");
+statusEl.textContent = "Tap keyboard below to type";
+toggleTypeBar();
+}
+}
+}
+async function askAI(prompt) {
+statusEl.textContent = "Thinking...";
+appBody.classList.add("thinking");
+welcomeBox.style.display = "none";
+resultContainer.classList.remove("active");
+loaderBox.classList.add("active");
+var userName = localStorage.getItem("gemini_user_name") || "Jack";
+var savedMemory = localStorage.getItem("gemini_memory") || "None yet.";
+var currentDateTime = new Date().toString();
+chatHistory.push({ role: "user", content: prompt });
+if (chatHistory.length > 10) {
+chatHistory = chatHistory.slice(-10);
+}
+var systemPrompt = "You are Gemini, a smart, friendly personal voice assistant talking to " + userName + ". Current date and time: " + currentDateTime + ". Saved facts about " + userName + ": " + savedMemory + ". STRICT RULES: Never use emojis, asterisks, hashtags, or bullet symbols in your replies because your words are read aloud. Keep answers concise, warm, and natural. If " + userName + " asks about a specific food, recipe, dish, animal, or landmark, include [IMAGE: short English search phrase] at the end. If " + userName + " asks you to remember something, include [SAVE_MEMORY: concise fact] at the end.";
+var messages = [{ role: "system", content: systemPrompt }].concat(chatHistory);
+var apiUrl = "https" + "://text.pollinations" + ".ai/openai";
+try {
+var res = await fetch(apiUrl, {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+model: "openai",
+messages: messages
+})
+});
+var data = await res.json();
+var reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "Sorry, I could not get an answer.";
+// Extract memory tag if present
+var memMatch = reply.match(/SAVE_MEMORY:\s*(.*?)/i);
+if (memMatch) {
+var newFact = memMatch[1].trim();
+var existing = localStorage.getItem("gemini_memory") || "";
+var updated = existing ? existing + "\n- " + newFact : "- " + newFact;
+localStorage.setItem("gemini_memory", updated);
+reply = reply.replace(memMatch[0], "").trim();
+}
+// Extract image tag if present
+var imgMatch = reply.match(/IMAGE:\s*(.*?)/i);
+if (imgMatch) {
+var query = encodeURIComponent(imgMatch[1].trim());
+visualCard.src = "https" + "://image.pollinations" + ".ai/prompt/" + query + "?width=640&height=360&nologo=true";
+visualCard.classList.add("visible");
+reply = reply.replace(imgMatch[0], "").trim();
+} else {
+visualCard.classList.remove("visible");
+}
+// Strip any stray emojis or markdown symbols just in case
+reply = reply.replace(/[*#_]/g, "").trim();
+chatHistory.push({ role: "assistant", content: reply });
+appBody.classList.remove("thinking");
+loaderBox.classList.remove("active");
+resultContainer.classList.add("active");
+display.textContent = reply;
+speak(reply);
+} catch (err) {
+appBody.classList.remove("thinking");
+loaderBox.classList.remove("active");
+resultContainer.classList.add("active");
+display.textContent = "Connection error. Please check your Wi-Fi.";
+statusEl.textContent = "Tap microphone to talk";
+}
+}
+function speak(text) {
+if (!("speechSynthesis" in window)) {
+statusEl.textContent = "Tap microphone to talk";
+return;
+}
+window.speechSynthesis.cancel();
+statusEl.textContent = "Speaking...";
+appBody.classList.add("speaking");
+var utterance = new SpeechSynthesisUtterance(text);
+utterance.lang = "en-US";
+utterance.rate = 1.0;
+utterance.onend = function() {
+appBody.classList.remove("speaking");
+statusEl.textContent = "Tap microphone to talk";
+};
+utterance.onerror = function() {
+appBody.classList.remove("speaking");
+statusEl.textContent = "Tap microphone to talk";
+};
+window.speechSynthesis.speak(utterance);
+}
