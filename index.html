@@ -175,7 +175,7 @@
       <strong>Important iPhone 7 Tip:</strong> Apple blocks voice recognition inside Home Screen web apps on iOS 15. For hands-free voice, keep this page open in the regular <strong>Safari app</strong> and lock it with Guided Access. If using from the Home Screen icon, tap the ⌨️ keyboard button and use the iPhone keyboard's built-in dictation mic!
     </p>
   </div>
-  <script>
+   <script>
     var display = document.getElementById("display");
     var welcomeBox = document.getElementById("welcomeBox");
     var statusEl = document.getElementById("status");
@@ -192,6 +192,10 @@
     var chatHistory = [];
     var recognition = null;
 
+    if (apiKeyInput) {
+      apiKeyInput.style.display = "none";
+    }
+
     function updateClock() {
       var now = new Date();
       liveClock.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -199,11 +203,8 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    apiKeyInput.value = localStorage.getItem("gemini_key") || "";
     memoryInput.value = localStorage.getItem("gemini_memory") || "";
-    if (!apiKeyInput.value) {
-      statusEl.textContent = "Tap gear icon in top right to add API Key";
-    }
+    statusEl.textContent = "Tap mic to talk";
 
     function openSettings() {
       memoryInput.value = localStorage.getItem("gemini_memory") || "";
@@ -211,7 +212,6 @@
     }
 
     function saveSettings() {
-      localStorage.setItem("gemini_key", apiKeyInput.value.trim());
       localStorage.setItem("gemini_memory", memoryInput.value.trim());
       modal.classList.remove("open");
       statusEl.textContent = "Tap mic to talk";
@@ -244,12 +244,12 @@
       textPrompt.value = "";
       typeBar.classList.remove("open");
       showText(val);
-      askGemini(val);
+      askAI(val);
     }
 
     function showText(txt) {
-      welcomeBox.style.display = "none";
-      display.style.display = "block";
+      welcomeBox.style.display = 'none';
+      display.style.display = 'block';
       display.textContent = txt;
     }
 
@@ -281,7 +281,7 @@
             isListening = false;
             bottomDock.classList.remove("listening");
             if (transcript.trim()) {
-              askGemini(transcript.trim());
+              askAI(transcript.trim());
             } else {
               statusEl.textContent = "Tap mic to talk";
             }
@@ -293,11 +293,6 @@
     }
 
     function toggleListen() {
-      var key = localStorage.getItem("gemini_key");
-      if (!key) {
-        openSettings();
-        return;
-      }
       stopSpeaking();
 
       if (!recognition) {
@@ -325,40 +320,33 @@
       }
     }
 
-    async function askGemini(prompt) {
+    async function askAI(prompt) {
       statusEl.textContent = "Thinking...";
-      var key = localStorage.getItem("gemini_key");
       var savedMemory = localStorage.getItem("gemini_memory") || "None yet.";
       var currentDateTime = new Date().toString();
 
-      chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+      chatHistory.push({ role: "user", content: prompt });
       if (chatHistory.length > 10) {
         chatHistory = chatHistory.slice(-10);
       }
 
-      var systemPrompt = "You are Google Gemini, a smart personal voice assistant. Current date and time: " + currentDateTime + ". Saved facts about the user: " + savedMemory + ". Keep spoken answers concise, warm, and natural without asterisks or bullet symbols. If the user asks you to remember something, add [SAVE_MEMORY: concise fact] at the very end.";
+      var systemPrompt = "You are a smart personal voice assistant. Current date and time: " + currentDateTime + ". Saved facts about the user: " + savedMemory + ". Keep spoken answers concise, warm, and natural without asterisks or bullet symbols. If the user asks you to remember something, add [SAVE_MEMORY: concise fact] at the very end.";
 
-      var host = "https://googleapis.com";
-      var url = "https://" + host + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + key;
+      var messages = [{ role: "system", content: systemPrompt }].concat(chatHistory);
+      var apiUrl = "https" + "://text.pollinations" + ".ai/openai";
 
       try {
-        var res = await fetch(url, {
+        var res = await fetch(apiUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: chatHistory
+            model: "openai",
+            messages: messages
           })
         });
 
         var data = await res.json();
-        if (data.error) {
-          showText("API Error: " + data.error.message);
-          statusEl.textContent = "Check your API key in Settings";
-          return;
-        }
-
-        var reply = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text) || "Sorry, I could not get an answer.";
+        var reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "Sorry, I could not get an answer.";
 
         var memMatch = reply.match(/\[SAVE_MEMORY:\s*(.*?)\]/i);
         if (memMatch) {
@@ -369,7 +357,7 @@
           reply = reply.replace(memMatch[0], "").trim();
         }
 
-        chatHistory.push({ role: "model", parts: [{ text: reply }] });
+        chatHistory.push({ role: "assistant", content: reply });
         showText(reply);
         speak(reply);
       } catch (err) {
@@ -394,4 +382,3 @@
 </body>
 </html>
 
-  
