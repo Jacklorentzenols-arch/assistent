@@ -5,479 +5,343 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Gemini" />
   <title>Gemini</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
     body {
       background: #0b0b0d; color: #e3e3e3; height: 100vh; width: 100vw;
       display: flex; flex-direction: column; justify-content: space-between;
       overflow: hidden; user-select: none; -webkit-user-select: none;
-      transition: all 0.3s ease;
     }
-
-    /* Header */
-    .header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 28px 22px 10px 22px; z-index: 5; flex-shrink: 0;
-    }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 26px 22px 10px 22px; z-index: 5; }
     .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 500; color: #fff; }
-    .sparkle-icon {
-      width: 24px; height: 24px; flex-shrink: 0;
-      transition: transform 0.6s ease;
-    }
-    .thinking .sparkle-icon {
-      animation: spinStar 1.4s linear infinite;
-    }
-    @keyframes spinStar {
-      0% { transform: rotate(0deg) scale(1); }
-      50% { transform: rotate(180deg) scale(1.25); }
-      100% { transform: rotate(360deg) scale(1); }
-    }
-    .clock { font-size: 13px; color: #8e918f; margin-left: 8px; font-weight: 400; }
+    .sparkle { width: 24px; height: 24px; }
+    .thinking .sparkle, .big-star { animation: spinStar 1.3s linear infinite; }
+    @keyframes spinStar { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.2); } 100% { transform: rotate(360deg) scale(1); } }
+    .clock { font-size: 13px; color: #8e918f; margin-left: 8px; }
     .icon-btn {
       background: #1a1b1e; border: 1px solid #2e3033; color: #c4c7c5;
-      width: 40px; height: 40px; border-radius: 50%; display: flex;
-      align-items: center; justify-content: center; cursor: pointer;
+      width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .icon-btn:active { transform: scale(0.92); background: #282a2e; }
-
-    /* Main Content Area */
-    .main-area {
-      flex: 1; display: flex; flex-direction: column; justify-content: center;
-      padding: 10px 24px; overflow-y: auto; z-index: 2;
-    }
+    .main-area { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 10px 24px; overflow-y: auto; }
     .greeting {
-      font-size: 36px; font-weight: 500; line-height: 1.2;
+      font-size: 36px; font-weight: 500;
       background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 8px;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px;
     }
-    .sub-greeting { font-size: 22px; color: #686b6e; font-weight: 400; }
-
-    /* Thinking Loader */
-    .loader-box {
-      display: none; align-items: center; gap: 14px; padding: 16px 0;
-    }
+    .sub-greeting { font-size: 21px; color: #686b6e; }
+    .loader-box { display: none; align-items: center; gap: 14px; }
     .loader-box.active { display: flex; }
-    .big-loader-star {
-      width: 38px; height: 38px;
-      animation: spinStar 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
+    .big-star { width: 36px; height: 36px; }
     .loader-label {
       font-size: 18px; font-weight: 500;
       background: linear-gradient(90deg, #8ab4f8, #c58af9, #f28b82);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-
-    /* Visual Image Card + Response */
-    .result-container {
-      display: none; flex-direction: column; gap: 14px;
-      max-height: 100%; overflow-y: auto; padding-bottom: 10px;
-    }
-    .result-container.active { display: flex; }
-    .visual-card {
-      display: none; width: 100%; max-width: 320px; height: 170px;
-      border-radius: 16px; object-fit: cover; border: 1px solid #2e3033;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-    }
+    .result-box { display: none; flex-direction: column; gap: 14px; max-height: 100%; overflow-y: auto; }
+    .result-box.active { display: flex; }
+    .visual-card { display: none; width: 100%; max-width: 310px; height: 165px; border-radius: 16px; object-fit: cover; border: 1px solid #2e3033; }
     .visual-card.visible { display: block; }
-    .response-text {
-      font-size: 19px; line-height: 1.5; color: #e8eaed; white-space: pre-wrap;
-    }
-
-    /* Bottom Dynamic Wave & Controls */
-    .bottom-dock {
-      position: relative; padding: 14px 20px 28px 20px;
-      display: flex; flex-direction: column; align-items: center; gap: 12px; flex-shrink: 0;
-    }
-    .gemini-wave {
-      position: absolute; bottom: 0; left: 0; right: 0; height: 130px;
+    .response-text { font-size: 19px; line-height: 1.5; color: #e8eaed; white-space: pre-wrap; }
+    .bottom-dock { position: relative; padding: 14px 20px 28px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .wave {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 130px; pointer-events: none; opacity: 0.45; transition: all 0.4s ease;
       background: radial-gradient(ellipse at bottom, rgba(66,133,244,0.45), rgba(155,114,203,0.35), rgba(217,101,112,0.2), transparent 75%);
-      pointer-events: none; opacity: 0.45; transition: all 0.4s ease;
     }
-    .listening .gemini-wave {
-      height: 230px; opacity: 1;
-      animation: waveMove 1.4s infinite alternate ease-in-out;
-    }
-    .speaking .gemini-wave {
-      height: 190px; opacity: 0.85;
-      animation: waveSpeak 0.7s infinite alternate ease-in-out;
-    }
-    @keyframes waveMove {
-      0% { transform: scaleY(0.95) scaleX(0.98); filter: hue-rotate(0deg); }
-      100% { transform: scaleY(1.2) scaleX(1.04); filter: hue-rotate(35deg); }
-    }
-    @keyframes waveSpeak {
-      0% { transform: scaleY(0.9); }
-      100% { transform: scaleY(1.15); }
-    }
-
-    .status-pill {
-      font-size: 13px; color: #9aa0a6; background: rgba(26,27,30,0.88);
-      padding: 6px 16px; border-radius: 20px; border: 1px solid #2e3033; z-index: 2;
-    }
-    .controls-row {
-      display: flex; align-items: center; justify-content: center; gap: 20px; width: 100%; z-index: 2;
-    }
+    .listening .wave { height: 220px; opacity: 1; animation: wavePulse 1.3s infinite alternate; }
+    .speaking .wave { height: 185px; opacity: 0.85; animation: wavePulse 0.7s infinite alternate; }
+    @keyframes wavePulse { 0% { transform: scaleY(0.95); } 100% { transform: scaleY(1.18); } }
+    .status-pill { font-size: 13px; color: #9aa0a6; background: rgba(26,27,30,0.9); padding: 6px 16px; border-radius: 20px; border: 1px solid #2e3033; z-index: 2; }
+    .controls { display: flex; align-items: center; justify-content: center; gap: 20px; z-index: 2; }
     .mic-btn {
-      width: 72px; height: 72px; border-radius: 50%; border: none;
+      width: 72px; height: 72px; border-radius: 50%; border: none; color: #fff;
       background: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);
-      color: #fff; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 24px rgba(66,133,244,0.45); cursor: pointer;
-      transition: transform 0.2s ease; -webkit-tap-highlight-color: transparent;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .mic-btn:active { transform: scale(0.92); }
-    .listening .mic-btn {
-      background: #ea4335; box-shadow: 0 4px 28px rgba(234,67,53,0.7);
-      animation: pulseBtn 1.2s infinite;
-    }
-    @keyframes pulseBtn {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.07); }
-      100% { transform: scale(1); }
-    }
-
-    /* Type Bar */
-    .type-bar { display: none; width: 100%; max-width: 500px; gap: 8px; z-index: 3; }
+    .listening .mic-btn { background: #ea4335; }
+    .type-bar { display: none; width: 100%; max-width: 480px; gap: 8px; z-index: 3; }
     .type-bar.open { display: flex; }
-    .type-input {
-      flex: 1; padding: 12px 16px; border-radius: 24px; border: 1px solid #3c4043;
-      background: #1a1b1e; color: #fff; font-size: 16px; outline: none;
-    }
-    .send-btn {
-      width: 44px; height: 44px; border-radius: 50%; border: none; background: #4285f4;
-      color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-
-    /* Landscape / Laying Desk Stand Mode */
+    .type-input { flex: 1; padding: 12px 16px; border-radius: 24px; border: 1px solid #3c4043; background: #1a1b1e; color: #fff; font-size: 16px; outline: none; }
+    .send-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: #4285f4; color: #fff; display: flex; align-items: center; justify-content: center; }
     @media (orientation: landscape) {
-      .header { padding: 14px 28px 6px 28px; }
+      .header { padding: 12px 28px 4px 28px; }
       .main-area { padding: 4px 36px; }
-      .greeting { font-size: 30px; }
-      .sub-greeting { font-size: 18px; }
-      .result-container.active { flex-direction: row; align-items: center; gap: 20px; }
+      .result-box.active { flex-direction: row; align-items: center; gap: 20px; }
       .visual-card { width: 220px; height: 145px; flex-shrink: 0; }
-      .bottom-dock { padding: 8px 28px 16px 28px; flex-direction: row; justify-content: space-between; }
+      .bottom-dock { padding: 8px 28px 14px 28px; flex-direction: row; justify-content: space-between; }
       .mic-btn { width: 60px; height: 60px; }
     }
-    body.desk-mode {
-      border: 1px solid #222428;
-    }
-
-    /* Settings Modal */
-    .modal {
-      position: fixed; inset: 0; background: #0b0b0d; padding: 28px 24px;
-      display: none; flex-direction: column; gap: 14px; z-index: 20; overflow-y: auto;
-    }
+    .modal { position: fixed; inset: 0; background: #0b0b0d; padding: 26px 24px; display: none; flex-direction: column; gap: 14px; z-index: 20; overflow-y: auto; }
     .modal.open { display: flex; }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; }
-    .modal h2 { font-size: 22px; color: #fff; font-weight: 500; }
-    label { color: #9aa0a6; font-size: 13px; font-weight: 500; }
-    input[type="text"], textarea {
-      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #2e3033;
-      background: #1a1b1e; color: #fff; font-size: 15px; outline: none;
-    }
-    textarea { height: 95px; resize: none; }
-    .toggle-row {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #1a1b1e; padding: 14px; border-radius: 12px; border: 1px solid #2e3033;
-    }
-    .btn-primary {
-      padding: 14px; border-radius: 24px; border: none; background: #8ab4f8;
-      color: #0b0b0d; font-size: 16px; font-weight: 600; cursor: pointer;
-    }
-    .btn-danger {
-      padding: 12px; border-radius: 24px; border: 1px solid #3c2525; background: transparent;
-      color: #f28b82; font-size: 14px; font-weight: 500; cursor: pointer;
-    }
+    label { color: #9aa0a6; font-size: 13px; }
+    input[type="text"], textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #2e3033; background: #1a1b1e; color: #fff; font-size: 15px; }
+    textarea { height: 90px; resize: none; }
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; background: #1a1b1e; padding: 14px; border-radius: 12px; border: 1px solid #2e3033; }
+    .btn-primary { padding: 14px; border-radius: 24px; border: none; background: #8ab4f8; color: #0b0b0d; font-size: 16px; font-weight: 600; }
+    .btn-danger { padding: 12px; border-radius: 24px; border: 1px solid #3c2525; background: transparent; color: #f28b82; font-size: 14px; }
   </style>
 </head>
 <body id="appBody">
-
   <div class="header">
     <div class="brand">
-      <svg class="sparkle-icon" viewBox="0 0 24 24">
-        <defs>
-          <linearGradient id="gemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#4285f4"/>
-            <stop offset="50%" stop-color="#9b72cb"/>
-            <stop offset="100%" stop-color="#d96570"/>
-          </linearGradient>
-        </defs>
-        <path fill="url(#gemGrad)" d="M12 1C12 7.5 16.5 12 23 12C16.5 12 12 16.5 12 23C12 16.5 7.5 12 1 12C7.5 12 12 7.5 12 1Z"/>
+      <svg class="sparkle" viewBox="0 0 24 24">
+        <defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4285f4"/><stop offset="50%" stop-color="#9b72cb"/><stop offset="100%" stop-color="#d96570"/></linearGradient></defs>
+        <path fill="url(#g)" d="M12 1C12 7.5 16.5 12 23 12C16.5 12 12 16.5 12 23C12 16.5 7.5 12 1 12C7.5 12 12 7.5 12 1Z"/>
       </svg>
       <span>Gemini</span>
       <span class="clock" id="liveClock"></span>
     </div>
-    <button class="icon-btn" onclick="openSettings()" aria-label="Settings">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"></circle>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-      </svg>
+    <button class="icon-btn" onclick="openSettings()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
   </div>
 
-  <div class="main-area" id="mainArea">
+  <div class="main-area">
     <div id="welcomeBox">
       <div class="greeting" id="greetingTitle">Hello, Jack</div>
       <div class="sub-greeting">How can I help you today?</div>
     </div>
+    <div class="loader-box" id="loaderBox">
+      <svg class="big-star" viewBox="0 0 24 24"><path fill="url(#g)" d="M12 1C12 7.5 16.5 12 23 12C16.5 12 12 16.5 12 23C12 16.5 7.5 12 1 12C7.5 12 12 7.5 12 1Z"/></svg>
+      <span class="loader-label">Gemini is thinking...</span>
+    </div>
+    <div class="result-box" id="resultBox">
+      <img class="visual-card" id="visualCard" alt="" />
+      <div class="response-text" id="display"></div>
+    </div>
+  </div>
 
-Gemini is thinking...
-Tap microphone to talk
-Assistant Settings
+  <div class="bottom-dock">
+    <div class="wave"></div>
+    <div class="status-pill" id="status">Tap microphone to talk</div>
+    <div class="type-bar" id="typeBar">
+      <input type="text" class="type-input" id="textPrompt" placeholder="Ask Gemini..." />
+      <button class="send-btn" onclick="sendTyped()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+    </div>
+    <div class="controls">
+      <button class="icon-btn" onclick="toggleTypeBar()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6.01" y2="8"/><line x1="10" y1="8" x2="10.01" y2="8"/><line x1="14" y1="8" x2="14.01" y2="8"/><line x1="18" y1="8" x2="18.01" y2="8"/><line x1="8" y1="16" x2="16" y2="16"/></svg></button>
+      <button class="mic-btn" onclick="toggleListen()"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+      <button class="icon-btn" onclick="stopSpeaking()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+    </div>
+  </div>
 
+  <div class="modal" id="settingsModal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="font-size:22px;font-weight:500;">Assistant Settings</h2>
+      <button class="icon-btn" onclick="saveSettings()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <label>Your Name</label>
+    <input type="text" id="userNameInput" placeholder="Jack" />
+    <div class="toggle-row">
+      <div><div style="font-size:15px;font-weight:500;">Full-Screen Desk Stand Mode</div><div style="font-size:12px;color:#8e918f;">Optimized for laying sideways on a stand</div></div>
+      <input type="checkbox" id="deskModeToggle" style="width:22px;height:22px;" />
+    </div>
+    <label>Saved Memories</label>
+    <textarea id="memoryInput" placeholder="Things Gemini remembers about you..."></textarea>
+    <button class="btn-primary" onclick="saveSettings()">Save & Close</button>
+    <button class="btn-danger" onclick="clearChat()">Clear Current Chat</button>
+  </div>
+  <script>
+    var appBody = document.getElementById("appBody");
+    var display = document.getElementById("display");
+    var welcomeBox = document.getElementById("welcomeBox");
+    var greetingTitle = document.getElementById("greetingTitle");
+    var loaderBox = document.getElementById("loaderBox");
+    var resultBox = document.getElementById("resultBox");
+    var visualCard = document.getElementById("visualCard");
+    var statusEl = document.getElementById("status");
+    var modal = document.getElementById("settingsModal");
+    var userNameInput = document.getElementById("userNameInput");
+    var deskModeToggle = document.getElementById("deskModeToggle");
+    var memoryInput = document.getElementById("memoryInput");
+    var liveClock = document.getElementById("liveClock");
+    var typeBar = document.getElementById("typeBar");
+    var textPrompt = document.getElementById("textPrompt");
 
+    var isListening = false, transcript = "", chatHistory = [], recognition = null;
 
+    setInterval(function() {
+      liveClock.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }, 1000);
 
+    function applyPrefs() {
+      var name = localStorage.getItem("gemini_user_name") || "Jack";
+      userNameInput.value = name;
+      greetingTitle.textContent = "Hello, " + name;
+      deskModeToggle.checked = localStorage.getItem("gemini_desk_mode") === "true";
+    }
+    applyPrefs();
 
+    function openSettings() {
+      memoryInput.value = localStorage.getItem("gemini_memory") || "";
+      applyPrefs();
+      modal.classList.add("open");
+    }
 
-Your Name (So Gemini knows who you are)
-Full-Screen Desk Stand Mode
-Optimized for laying sideways on a stand
+    function saveSettings() {
+      localStorage.setItem("gemini_user_name", userNameInput.value.trim() || "Jack");
+      localStorage.setItem("gemini_desk_mode", deskModeToggle.checked ? "true" : "false");
+      localStorage.setItem("gemini_memory", memoryInput.value.trim());
+      applyPrefs();
+      modal.classList.remove("open");
+      statusEl.textContent = "Tap microphone to talk";
+    }
 
+    function clearChat() {
+      chatHistory = [];
+      resultBox.classList.remove("active");
+      visualCard.classList.remove("visible");
+      loaderBox.classList.remove("active");
+      welcomeBox.style.display = "block";
+      modal.classList.remove("open");
+    }
 
-Saved Memories (Auto-updated when you say "Remember...")
-Save & Close
-Clear Current Chat
-var appBody = document.getElementById("appBody");
-var display = document.getElementById("display");
-var welcomeBox = document.getElementById("welcomeBox");
-var greetingTitle = document.getElementById("greetingTitle");
-var loaderBox = document.getElementById("loaderBox");
-var resultContainer = document.getElementById("resultContainer");
-var visualCard = document.getElementById("visualCard");
-var statusEl = document.getElementById("status");
-var modal = document.getElementById("settingsModal");
-var userNameInput = document.getElementById("userNameInput");
-var deskModeToggle = document.getElementById("deskModeToggle");
-var memoryInput = document.getElementById("memoryInput");
-var liveClock = document.getElementById("liveClock");
-var typeBar = document.getElementById("typeBar");
-var textPrompt = document.getElementById("textPrompt");
-var isListening = false;
-var transcript = "";
-var chatHistory = [];
-var recognition = null;
-function updateClock() {
-var now = new Date();
-liveClock.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-}
-setInterval(updateClock, 1000);
-updateClock();
-function applyPreferences() {
-var savedName = localStorage.getItem("gemini_user_name") || "Jack";
-userNameInput.value = savedName;
-greetingTitle.textContent = "Hello, " + savedName;
-var isDesk = localStorage.getItem("gemini_desk_mode") === "true";
-deskModeToggle.checked = isDesk;
-if (isDesk) {
-appBody.classList.add("desk-mode");
-} else {
-appBody.classList.remove("desk-mode");
-}
-}
-applyPreferences();
-function openSettings() {
-memoryInput.value = localStorage.getItem("gemini_memory") || "";
-applyPreferences();
-modal.classList.add("open");
-}
-function saveSettings() {
-var cleanName = userNameInput.value.trim() || "Jack";
-localStorage.setItem("gemini_user_name", cleanName);
-localStorage.setItem("gemini_desk_mode", deskModeToggle.checked ? "true" : "false");
-localStorage.setItem("gemini_memory", memoryInput.value.trim());
-applyPreferences();
-modal.classList.remove("open");
-statusEl.textContent = "Tap microphone to talk";
-}
-function clearChat() {
-chatHistory = [];
-resultContainer.classList.remove("active");
-visualCard.classList.remove("visible");
-loaderBox.classList.remove("active");
-welcomeBox.style.display = "block";
-modal.classList.remove("open");
-}
-function toggleTypeBar() {
-typeBar.classList.toggle("open");
-if (typeBar.classList.contains("open")) {
-textPrompt.focus();
-}
-}
-function unlockSpeech() {
-if ("speechSynthesis" in window) {
-window.speechSynthesis.cancel();
-var silent = new SpeechSynthesisUtterance("");
-window.speechSynthesis.speak(silent);
-}
-}
-function stopSpeaking() {
-if ("speechSynthesis" in window) {
-window.speechSynthesis.cancel();
-}
-appBody.classList.remove("speaking");
-statusEl.textContent = "Tap microphone to talk";
-}
-function sendTyped() {
-var val = textPrompt.value.trim();
-if (!val) return;
-unlockSpeech();
-textPrompt.value = "";
-typeBar.classList.remove("open");
-showUserSpeech(val);
-askAI(val);
-}
-function showUserSpeech(txt) {
-welcomeBox.style.display = "none";
-loaderBox.classList.remove("active");
-visualCard.classList.remove("visible");
-resultContainer.classList.add("active");
-display.textContent = txt;
-}
-var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (SpeechRec) {
-try {
-recognition = new SpeechRec();
-recognition.lang = "en-US";
-recognition.interimResults = true;
-recognition.continuous = false;
-recognition.onresult = function(event) {
-var text = "";
-for (var i = 0; i < event.results.length; i++) {
-text += event.results[i][0].transcript;
-}
-transcript = text;
-showUserSpeech(transcript);
-};
-recognition.onerror = function() {
-isListening = false;
-appBody.classList.remove("listening");
-statusEl.textContent = "Mic blocked — open in Safari or tap keyboard";
-};
-recognition.onend = function() {
-if (isListening) {
-isListening = false;
-appBody.classList.remove("listening");
-if (transcript.trim()) {
-askAI(transcript.trim());
-} else {
-statusEl.textContent = "Tap microphone to talk";
-}
-}
-};
-} catch (e) {
-recognition = null;
-}
-}
-function toggleListen() {
-unlockSpeech();
-appBody.classList.remove("speaking");
-if (!recognition) {
-statusEl.textContent = "Tap keyboard below to type";
-toggleTypeBar();
-return;
-}
-if (isListening) {
-recognition.stop();
-} else {
-transcript = "";
-showUserSpeech("Listening...");
-statusEl.textContent = "Listening... Tap mic when done";
-isListening = true;
-appBody.classList.add("listening");
-try {
-recognition.start();
-} catch (err) {
-isListening = false;
-appBody.classList.remove("listening");
-statusEl.textContent = "Tap keyboard below to type";
-toggleTypeBar();
-}
-}
-}
-async function askAI(prompt) {
-statusEl.textContent = "Thinking...";
-appBody.classList.add("thinking");
-welcomeBox.style.display = "none";
-resultContainer.classList.remove("active");
-loaderBox.classList.add("active");
-var userName = localStorage.getItem("gemini_user_name") || "Jack";
-var savedMemory = localStorage.getItem("gemini_memory") || "None yet.";
-var currentDateTime = new Date().toString();
-chatHistory.push({ role: "user", content: prompt });
-if (chatHistory.length > 10) {
-chatHistory = chatHistory.slice(-10);
-}
-var systemPrompt = "You are Gemini, a smart, friendly personal voice assistant talking to " + userName + ". Current date and time: " + currentDateTime + ". Saved facts about " + userName + ": " + savedMemory + ". STRICT RULES: Never use emojis, asterisks, hashtags, or bullet symbols in your replies because your words are read aloud. Keep answers concise, warm, and natural. If " + userName + " asks about a specific food, recipe, dish, animal, or landmark, include [IMAGE: short English search phrase] at the end. If " + userName + " asks you to remember something, include [SAVE_MEMORY: concise fact] at the end.";
-var messages = [{ role: "system", content: systemPrompt }].concat(chatHistory);
-var apiUrl = "https" + "://text.pollinations" + ".ai/openai";
-try {
-var res = await fetch(apiUrl, {
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({
-model: "openai",
-messages: messages
-})
-});
-var data = await res.json();
-var reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "Sorry, I could not get an answer.";
-// Extract memory tag if present
-var memMatch = reply.match(/SAVE_MEMORY:\s*(.*?)/i);
-if (memMatch) {
-var newFact = memMatch[1].trim();
-var existing = localStorage.getItem("gemini_memory") || "";
-var updated = existing ? existing + "\n- " + newFact : "- " + newFact;
-localStorage.setItem("gemini_memory", updated);
-reply = reply.replace(memMatch[0], "").trim();
-}
-// Extract image tag if present
-var imgMatch = reply.match(/IMAGE:\s*(.*?)/i);
-if (imgMatch) {
-var query = encodeURIComponent(imgMatch[1].trim());
-visualCard.src = "https" + "://image.pollinations" + ".ai/prompt/" + query + "?width=640&height=360&nologo=true";
-visualCard.classList.add("visible");
-reply = reply.replace(imgMatch[0], "").trim();
-} else {
-visualCard.classList.remove("visible");
-}
-// Strip any stray emojis or markdown symbols just in case
-reply = reply.replace(/[*#_]/g, "").trim();
-chatHistory.push({ role: "assistant", content: reply });
-appBody.classList.remove("thinking");
-loaderBox.classList.remove("active");
-resultContainer.classList.add("active");
-display.textContent = reply;
-speak(reply);
-} catch (err) {
-appBody.classList.remove("thinking");
-loaderBox.classList.remove("active");
-resultContainer.classList.add("active");
-display.textContent = "Connection error. Please check your Wi-Fi.";
-statusEl.textContent = "Tap microphone to talk";
-}
-}
-function speak(text) {
-if (!("speechSynthesis" in window)) {
-statusEl.textContent = "Tap microphone to talk";
-return;
-}
-window.speechSynthesis.cancel();
-statusEl.textContent = "Speaking...";
-appBody.classList.add("speaking");
-var utterance = new SpeechSynthesisUtterance(text);
-utterance.lang = "en-US";
-utterance.rate = 1.0;
-utterance.onend = function() {
-appBody.classList.remove("speaking");
-statusEl.textContent = "Tap microphone to talk";
-};
-utterance.onerror = function() {
-appBody.classList.remove("speaking");
-statusEl.textContent = "Tap microphone to talk";
-};
-window.speechSynthesis.speak(utterance);
-}
+    function toggleTypeBar() {
+      typeBar.classList.toggle("open");
+      if (typeBar.classList.contains("open")) textPrompt.focus();
+    }
+
+    function unlockSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+      }
+    }
+
+    function stopSpeaking() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      appBody.classList.remove("speaking");
+      statusEl.textContent = "Tap microphone to talk";
+    }
+
+    function sendTyped() {
+      var val = textPrompt.value.trim();
+      if (!val) return;
+      unlockSpeech();
+      textPrompt.value = "";
+      typeBar.classList.remove("open");
+      showUserText(val);
+      askAI(val);
+    }
+
+    function showUserText(txt) {
+      welcomeBox.style.display = "none";
+      loaderBox.classList.remove("active");
+      visualCard.classList.remove("visible");
+      resultBox.classList.add("active");
+      display.textContent = txt;
+    }
+
+    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      try {
+        recognition = new SpeechRec();
+        recognition.lang = "en-US";
+        recognition.interimResults = true;
+        recognition.onresult = function(e) {
+          var t = "";
+          for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+          transcript = t;
+          showUserText(transcript);
+        };
+        recognition.onerror = function() {
+          isListening = false;
+          appBody.classList.remove("listening");
+          statusEl.textContent = "Tap keyboard below to type";
+        };
+        recognition.onend = function() {
+          if (isListening) {
+            isListening = false;
+            appBody.classList.remove("listening");
+            if (transcript.trim()) askAI(transcript.trim());
+            else statusEl.textContent = "Tap microphone to talk";
+          }
+        };
+      } catch (e) { recognition = null; }
+    }
+
+    function toggleListen() {
+      unlockSpeech();
+      appBody.classList.remove("speaking");
+      if (!recognition) { toggleTypeBar(); return; }
+      if (isListening) { recognition.stop(); }
+      else {
+        transcript = "";
+        showUserText("Listening...");
+        statusEl.textContent = "Listening... Tap mic when done";
+        isListening = true;
+        appBody.classList.add("listening");
+        try { recognition.start(); }
+        catch (err) { isListening = false; appBody.classList.remove("listening"); toggleTypeBar(); }
+      }
+    }
+
+    async function askAI(prompt) {
+      statusEl.textContent = "Thinking...";
+      appBody.classList.add("thinking");
+      welcomeBox.style.display = "none";
+      resultBox.classList.remove("active");
+      loaderBox.classList.add("active");
+
+      var userName = localStorage.getItem("gemini_user_name") || "Jack";
+      var savedMemory = localStorage.getItem("gemini_memory") || "None yet.";
+      var sys = "You are Gemini, a smart voice assistant talking to " + userName + ". Current time: " + new Date().toString() + ". Saved facts: " + savedMemory + ". Never use emojis, asterisks, hashtags, or bullets. Keep answers concise and natural. If asked about food, recipes, animals, or places, end with [IMAGE: short English search term]. If asked to remember something, end with [SAVE_MEMORY: fact].";
+
+      chatHistory.push({ role: "user", content: prompt });
+      if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
+
+      try {
+        var textUrl = "https" + "://text.pollinations" + ".ai/openai";
+        var res = await fetch(textUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model: "openai", messages: [{ role: "system", content: sys }].concat(chatHistory) })
+        });
+        var data = await res.json();
+        var reply = data.choices[0].message.content || "Sorry, I could not get an answer.";
+
+        var mem = reply.match(/\[SAVE_MEMORY:\s*(.*?)\]/i);
+        if (mem) {
+          var prev = localStorage.getItem("gemini_memory") || "";
+          localStorage.setItem("gemini_memory", prev ? prev + "\n- " + mem[1] : "- " + mem[1]);
+          reply = reply.replace(mem[0], "").trim();
+        }
+
+        var img = reply.match(/\[IMAGE:\s*(.*?)\]/i);
+        if (img) {
+          var imgBase = "https" + "://image.pollinations" + ".ai/prompt/";
+          visualCard.src = imgBase + encodeURIComponent(img[1]) + "?width=640&height=360&nologo=true";
+          visualCard.classList.add("visible");
+          reply = reply.replace(img[0], "").trim();
+        } else { visualCard.classList.remove("visible"); }
+
+        reply = reply.replace(/[*#_]/g, "").trim();
+        chatHistory.push({ role: "assistant", content: reply });
+        appBody.classList.remove("thinking");
+        loaderBox.classList.remove("active");
+        resultBox.classList.add("active");
+        display.textContent = reply;
+        speak(reply);
+      } catch (err) {
+        appBody.classList.remove("thinking");
+        loaderBox.classList.remove("active");
+        resultBox.classList.add("active");
+        display.textContent = "Connection error. Check Wi-Fi.";
+        statusEl.textContent = "Tap microphone to talk";
+      }
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      statusEl.textContent = "Speaking...";
+      appBody.classList.add("speaking");
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.onend = function() { appBody.classList.remove("speaking"); statusEl.textContent = "Tap microphone to talk"; };
+      u.onerror = function() { appBody.classList.remove("speaking"); statusEl.textContent = "Tap microphone to talk"; };
+      window.speechSynthesis.speak(u);
+    }
+  </script>
+</body>
+</html>
