@@ -175,186 +175,223 @@
       <strong>Important iPhone 7 Tip:</strong> Apple blocks voice recognition inside Home Screen web apps on iOS 15. For hands-free voice, keep this page open in the regular <strong>Safari app</strong> and lock it with Guided Access. If using from the Home Screen icon, tap the ⌨️ keyboard button and use the iPhone keyboard's built-in dictation mic!
     </p>
   </div>
-
   <script>
-    const display = document.getElementById('display');
-    const welcomeBox = document.getElementById('welcomeBox');
-    const status = document.getElementById('status');
-    const bottomDock = document.getElementById('bottomDock');
-    const modal = document.getElementById('settingsModal');
-    const apiKeyInput = document.getElementById('apiKeyInput');
-    const memoryInput = document.getElementById('memoryInput');
-    const liveClock = document.getElementById('liveClock');
-    const typeBar = document.getElementById('typeBar');
-    const textPrompt = document.getElementById('textPrompt');
+    var display = document.getElementById("display");
+    var welcomeBox = document.getElementById("welcomeBox");
+    var statusEl = document.getElementById("status");
+    var bottomDock = document.getElementById("bottomDock");
+    var modal = document.getElementById("settingsModal");
+    var apiKeyInput = document.getElementById("apiKeyInput");
+    var memoryInput = document.getElementById("memoryInput");
+    var liveClock = document.getElementById("liveClock");
+    var typeBar = document.getElementById("typeBar");
+    var textPrompt = document.getElementById("textPrompt");
 
-    let isListening = false;
-    let transcript = '';
-    let chatHistory = [];
-    let recognition = null;
+    var isListening = false;
+    var transcript = "";
+    var chatHistory = [];
+    var recognition = null;
 
     function updateClock() {
-      const now = new Date();
-      liveClock.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      var now = new Date();
+      liveClock.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }
     setInterval(updateClock, 1000);
     updateClock();
 
-    apiKeyInput.value = localStorage.getItem('gemini_key') || '';
-    memoryInput.value = localStorage.getItem('gemini_memory') || '';
-    if (!apiKeyInput.value) status.textContent = 'Tap ⚙️ in top right to add API Key';
+    apiKeyInput.value = localStorage.getItem("gemini_key") || "";
+    memoryInput.value = localStorage.getItem("gemini_memory") || "";
+    if (!apiKeyInput.value) {
+      statusEl.textContent = "Tap gear icon in top right to add API Key";
+    }
 
     function openSettings() {
-      memoryInput.value = localStorage.getItem('gemini_memory') || '';
-      modal.classList.add('open');
+      memoryInput.value = localStorage.getItem("gemini_memory") || "";
+      modal.classList.add("open");
     }
 
     function saveSettings() {
-      localStorage.setItem('gemini_key', apiKeyInput.value.trim());
-      localStorage.setItem('gemini_memory', memoryInput.value.trim());
-      modal.classList.remove('open');
-      status.textContent = 'Tap mic to talk';
+      localStorage.setItem("gemini_key", apiKeyInput.value.trim());
+      localStorage.setItem("gemini_memory", memoryInput.value.trim());
+      modal.classList.remove("open");
+      statusEl.textContent = "Tap mic to talk";
     }
 
     function clearChat() {
       chatHistory = [];
-      display.style.display = 'none';
-      welcomeBox.style.display = 'block';
-      modal.classList.remove('open');
+      display.style.display = "none";
+      welcomeBox.style.display = "block";
+      modal.classList.remove("open");
     }
 
     function toggleTypeBar() {
-      typeBar.classList.toggle('open');
-      if (typeBar.classList.contains('open')) textPrompt.focus();
+      typeBar.classList.toggle("open");
+      if (typeBar.classList.contains("open")) {
+        textPrompt.focus();
+      }
     }
 
     function stopSpeaking() {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-status.textContent = 'Tap mic to talk';
-}
-function sendTyped() {
-const val = textPrompt.value.trim();
-if (!val) return;
-textPrompt.value = '';
-typeBar.classList.remove('open');
-showText(val);
-askGemini(val);
-}
-function showText(txt) {
-welcomeBox.style.display = 'none';
-display.style.display = 'block';
-display.textContent = txt;
-}
-// Safely initialize SpeechRecognition (avoids crash on iOS 15 Home Screen mode)
-const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (SpeechRec) {
-try {
-recognition = new SpeechRec();
-recognition.lang = 'en-US';
-recognition.interimResults = true;
-recognition.continuous = false;
-recognition.onresult = (event) => {
-transcript = Array.from(event.results).map(r => r[0].transcript).join('');
-showText(transcript);
-};
-recognition.onerror = (e) => {
-isListening = false;
-bottomDock.classList.remove('listening');
-status.textContent = 'Mic blocked here — open in Safari or tap ⌨️';
-};
-recognition.onend = () => {
-if (isListening) {
-isListening = false;
-bottomDock.classList.remove('listening');
-if (transcript.trim()) {
-askGemini(transcript.trim());
-} else {
-status.textContent = 'Tap mic to talk';
-}
-}
-};
-} catch (e) {
-recognition = null;
-}
-}
-function toggleListen() {
-const key = localStorage.getItem('gemini_key');
-if (!key) { openSettings(); return; }
-stopSpeaking();
-if (!recognition) {
-status.textContent = 'Open in Safari for voice, or tap ⌨️ below';
-toggleTypeBar();
-return;
-}
-if (isListening) {
-recognition.stop();
-} else {
-transcript = '';
-showText('Listening...');
-status.textContent = 'Listening... Tap mic when done';
-isListening = true;
-bottomDock.classList.add('listening');
-try {
-recognition.start();
-} catch (err) {
-isListening = false;
-bottomDock.classList.remove('listening');
-status.textContent = 'Open in Safari app for voice, or tap ⌨️';
-toggleTypeBar();
-}
-}
-}
-async function askGemini(prompt) {
-status.textContent = 'Thinking...';
-const key = localStorage.getItem('gemini_key');
-const savedMemory = localStorage.getItem('gemini_memory') || 'None yet.';
-const currentDateTime = new Date().toString();
-chatHistory.push({ role: 'user', parts: [{ text: prompt }] });
-if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
-const systemPrompt = `You are Google Gemini, a smart, helpful personal voice assistant.
-Current local date and time: ${currentDateTime}.
-Saved facts about the user: ${savedMemory}.
-Capabilities:
-• Tell the current time/date, plan the user's day, give step-by-step recipes, and answer questions.
-• Keep spoken answers concise, warm, and natural. Avoid markdown asterisks (*), hashtags (#), or bullet symbols because your text is read aloud.
-• MEMORY RULE: If the user asks you to remember something, include a tag at the very end formatted exactly like this: [SAVE_MEMORY: concise fact]`;const host = ['generativelanguage', 'googleapis', 'com'].join('.');
-const url = https://${host}/v1beta/models/gemini-2.5-flash:generateContent?key=${key};try {
-const res = await fetch(url, {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({
-systemInstruction: { parts: [{ text: systemPrompt }] },
-contents: chatHistory
-})
-});const data = await res.json();
-if (data.error) {
-showText('API Error: ' + data.error.message);
-status.textContent = 'Check your API key in ⚙️';
-return;
-}let reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Sorry, I could not get an answer.';const memMatch = reply.match(/SAVE_MEMORY:\s*(.*?)/i);
-if (memMatch) {
-const newFact = memMatch[1].trim();
-const existing = localStorage.getItem('gemini_memory') || '';
-const updated = existing ? existing + '\n- ' + newFact : '- ' + newFact;
-localStorage.setItem('gemini_memory', updated);
-reply = reply.replace(memMatch[0], '').trim();
-}chatHistory.push({ role: 'model', parts: [{ text: reply }] });
-showText(reply);
-speak(reply);
-} catch (err) {
-status.textContent = 'Network error — check Wi-Fi';
-}
-}function speak(text) {
-if (!('speechSynthesis' in window)) {
-status.textContent = 'Tap mic to talk';
-return;
-}
-status.textContent = 'Speaking...';
-const utterance = new SpeechSynthesisUtterance(text);
-utterance.lang = 'en-US';
-utterance.onend = () => { status.textContent = 'Tap mic to talk'; };
-window.speechSynthesis.speak(utterance);
-}
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      statusEl.textContent = "Tap mic to talk";
+    }
+
+    function sendTyped() {
+      var val = textPrompt.value.trim();
+      if (!val) return;
+      textPrompt.value = "";
+      typeBar.classList.remove("open");
+      showText(val);
+      askGemini(val);
+    }
+
+    function showText(txt) {
+      welcomeBox.style.display = "none";
+      display.style.display = "block";
+      display.textContent = txt;
+    }
+
+    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      try {
+        recognition = new SpeechRec();
+        recognition.lang = "en-US";
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        recognition.onresult = function(event) {
+          var text = "";
+          for (var i = 0; i < event.results.length; i++) {
+            text += event.results[i][0].transcript;
+          }
+          transcript = text;
+          showText(transcript);
+        };
+
+        recognition.onerror = function() {
+          isListening = false;
+          bottomDock.classList.remove("listening");
+          statusEl.textContent = "Mic blocked — open in Safari or tap keyboard";
+        };
+
+        recognition.onend = function() {
+          if (isListening) {
+            isListening = false;
+            bottomDock.classList.remove("listening");
+            if (transcript.trim()) {
+              askGemini(transcript.trim());
+            } else {
+              statusEl.textContent = "Tap mic to talk";
+            }
+          }
+        };
+      } catch (e) {
+        recognition = null;
+      }
+    }
+
+    function toggleListen() {
+      var key = localStorage.getItem("gemini_key");
+      if (!key) {
+        openSettings();
+        return;
+      }
+      stopSpeaking();
+
+      if (!recognition) {
+        statusEl.textContent = "Open in Safari for voice, or tap keyboard";
+        toggleTypeBar();
+        return;
+      }
+
+      if (isListening) {
+        recognition.stop();
+      } else {
+        transcript = "";
+        showText("Listening...");
+        statusEl.textContent = "Listening... Tap mic when done";
+        isListening = true;
+        bottomDock.classList.add("listening");
+        try {
+          recognition.start();
+        } catch (err) {
+          isListening = false;
+          bottomDock.classList.remove("listening");
+          statusEl.textContent = "Open in Safari for voice, or tap keyboard";
+          toggleTypeBar();
+        }
+      }
+    }
+
+    async function askGemini(prompt) {
+      statusEl.textContent = "Thinking...";
+      var key = localStorage.getItem("gemini_key");
+      var savedMemory = localStorage.getItem("gemini_memory") || "None yet.";
+      var currentDateTime = new Date().toString();
+
+      chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+      if (chatHistory.length > 10) {
+        chatHistory = chatHistory.slice(-10);
+      }
+
+      var systemPrompt = "You are Google Gemini, a smart personal voice assistant. Current date and time: " + currentDateTime + ". Saved facts about the user: " + savedMemory + ". Keep spoken answers concise, warm, and natural without asterisks or bullet symbols. If the user asks you to remember something, add [SAVE_MEMORY: concise fact] at the very end.";
+
+      var host = "https://googleapis.com";
+      var url = "https://" + host + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + key;
+
+      try {
+        var res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: chatHistory
+          })
+        });
+
+        var data = await res.json();
+        if (data.error) {
+          showText("API Error: " + data.error.message);
+          statusEl.textContent = "Check your API key in Settings";
+          return;
+        }
+
+        var reply = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text) || "Sorry, I could not get an answer.";
+
+        var memMatch = reply.match(/\[SAVE_MEMORY:\s*(.*?)\]/i);
+        if (memMatch) {
+          var newFact = memMatch[1].trim();
+          var existing = localStorage.getItem("gemini_memory") || "";
+          var updated = existing ? existing + "\n- " + newFact : "- " + newFact;
+          localStorage.setItem("gemini_memory", updated);
+          reply = reply.replace(memMatch[0], "").trim();
+        }
+
+        chatHistory.push({ role: "model", parts: [{ text: reply }] });
+        showText(reply);
+        speak(reply);
+      } catch (err) {
+        statusEl.textContent = "Network error — check Wi-Fi";
+      }
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) {
+        statusEl.textContent = "Tap mic to talk";
+        return;
+      }
+      statusEl.textContent = "Speaking...";
+      var utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      utterance.onend = function() {
+        statusEl.textContent = "Tap mic to talk";
+      };
+      window.speechSynthesis.speak(utterance);
+    }
   </script>
 </body>
 </html>
+
+  
