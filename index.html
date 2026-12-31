@@ -5,148 +5,118 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Gemini</title>
+  <title>Nova AI</title>
   <style>
     :root {
-      --bg: #0b0b0d;
-      --surface: #18191c;
-      --surface-hover: #24262b;
-      --border: #2c2e33;
-      --text: #e8eaed;
-      --subtext: #8e918f;
-      --pill: rgba(24, 25, 28, 0.9);
+      --bg: #09090b; --surface: #121215; --surface-alt: #1a1a1f;
+      --border: #27272a; --text: #f4f4f5; --subtext: #a1a1aa;
+      --lime: #84cc16; --lime-bright: #a3e635; --lime-glow: rgba(132, 204, 22, 0.22);
     }
     body.light-mode {
-      --bg: #f8fafd;
-      --surface: #ffffff;
-      --surface-hover: #eef2f9;
-      --border: #dce1ea;
-      --text: #1f1f1f;
-      --subtext: #5f6368;
-      --pill: rgba(255, 255, 255, 0.92);
+      --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+      --border: #e2e8f0; --text: #0f172a; --subtext: #64748b;
+      --lime: #65a30d; --lime-bright: #84cc16; --lime-glow: rgba(101, 163, 13, 0.16);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
     body {
       background: var(--bg); color: var(--text); height: 100vh; width: 100vw;
       display: flex; flex-direction: column; justify-content: space-between;
-      overflow: hidden; user-select: none; -webkit-user-select: none;
-      transition: background 0.3s ease, color 0.3s ease;
+      overflow: hidden; transition: background 0.25s ease, color 0.25s ease;
     }
-    .header { display: flex; justify-content: space-between; align-items: center; padding: 24px 20px 10px 20px; z-index: 5; }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 20px 12px 20px; border-bottom: 1px solid var(--border); z-index: 5;
+    }
     .header-left, .header-right { display: flex; align-items: center; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 500; }
-    .sparkle { width: 24px; height: 24px; }
-    .thinking .sparkle, .big-star { animation: spinStar 1.3s linear infinite; }
-    @keyframes spinStar { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.2); } 100% { transform: rotate(360deg) scale(1); } }
-    .clock { font-size: 12px; color: var(--subtext); margin-left: 4px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 600; }
+    .nova-logo-wrap {
+      width: 32px; height: 32px; border-radius: 9px; background: var(--lime-glow);
+      border: 1px solid var(--lime); display: flex; align-items: center; justify-content: center;
+      color: var(--lime-bright);
+    }
+    .thinking .nova-logo-wrap, .spin-star { animation: spinStar 1.2s linear infinite; }
+    @keyframes spinStar { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+      background: var(--lime-glow); color: var(--lime-bright); border: 1px solid rgba(132,204,22,0.4);
+    }
     .icon-btn {
       background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;
+      width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .icon-btn:active { transform: scale(0.92); }
     .user-chip {
       background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 500;
+      padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 500;
       display: flex; align-items: center; gap: 6px; cursor: pointer;
     }
-    .user-dot { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #4285f4, #9b72cb); }
-
-    .main-area { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 10px 24px; overflow-y: auto; }
-    .greeting {
-      font-size: 36px; font-weight: 500;
-      background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px;
+    .user-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime-bright); }
+    .chat-feed {
+      flex: 1; overflow-y: auto; padding: 24px 20px; display: flex; flex-direction: column;
+      gap: 20px; max-width: 820px; width: 100%; margin: 0 auto;
     }
-    .sub-greeting { font-size: 20px; color: var(--subtext); }
-    .loader-box { display: none; align-items: center; gap: 14px; }
-    .loader-box.active { display: flex; }
-    .big-star { width: 36px; height: 36px; }
-    .loader-label {
-      font-size: 18px; font-weight: 500;
-      background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .welcome-screen {
+      margin: auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 20px;
     }
-    .result-box { display: none; flex-direction: column; gap: 14px; max-height: 100%; overflow-y: auto; }
-    .result-box.active { display: flex; }
-    .visual-card { display: none; width: 100%; max-width: 310px; height: 165px; border-radius: 16px; object-fit: cover; border: 1px solid var(--border); }
-    .visual-card.visible { display: block; }
-    .response-text { font-size: 19px; line-height: 1.5; white-space: pre-wrap; }
-
-    .bottom-dock { position: relative; padding: 14px 20px 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    .wave {
-      position: absolute; bottom: 0; left: 0; right: 0; height: 130px; pointer-events: none; opacity: 0.45; transition: all 0.4s ease;
-      background: radial-gradient(ellipse at bottom, rgba(66,133,244,0.45), rgba(155,114,203,0.35), rgba(217,101,112,0.2), transparent 75%);
+    .hero-star {
+      width: 60px; height: 60px; border-radius: 18px; background: var(--lime-glow);
+      border: 1px solid var(--lime); display: flex; align-items: center; justify-content: center;
+      color: var(--lime-bright); box-shadow: 0 0 30px var(--lime-glow);
     }
-    .listening .wave { height: 220px; opacity: 1; animation: wavePulse 1.3s infinite alternate; }
-    .speaking .wave { height: 185px; opacity: 0.85; animation: wavePulse 0.7s infinite alternate; }
-    @keyframes wavePulse { 0% { transform: scaleY(0.95); } 100% { transform: scaleY(1.18); } }
-    .status-pill { font-size: 13px; color: var(--subtext); background: var(--pill); padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border); z-index: 2; }
-    .controls { display: flex; align-items: center; justify-content: center; gap: 20px; z-index: 2; }
-    .mic-btn {
-      width: 72px; height: 72px; border-radius: 50%; border: none; color: #fff;
-      background: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    .welcome-title { font-size: 28px; font-weight: 600; }
+    .welcome-sub { font-size: 15px; color: var(--subtext); max-width: 360px; line-height: 1.5; }
+    .quick-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+    .pill-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 14px; border-radius: 20px; font-size: 13px; cursor: pointer;
     }
-    .listening .mic-btn { background: #ea4335; }
-    .type-bar { display: none; width: 100%; max-width: 480px; gap: 8px; z-index: 3; }
-    .type-bar.open { display: flex; }
-    .type-input { flex: 1; padding: 12px 16px; border-radius: 24px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 16px; outline: none; }
-    .send-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: #4285f4; color: #fff; display: flex; align-items: center; justify-content: center; }
-
-    @media (orientation: landscape) {
-      .header { padding: 12px 28px 4px 28px; }
-      .main-area { padding: 4px 36px; }
-      .result-box.active { flex-direction: row; align-items: center; gap: 20px; }
-      .visual-card { width: 220px; height: 145px; flex-shrink: 0; }
-      .bottom-dock { padding: 8px 28px 14px 28px; flex-direction: row; justify-content: space-between; }
-      .mic-btn { width: 60px; height: 60px; }
-    }
-
-    /* Slide-Out Menu & Settings Modals */
-    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; z-index: 15; }
-    .drawer-backdrop.open { display: block; }
-    .drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 290px; background: var(--surface);
-      border-right: 1px solid var(--border); padding: 26px 18px; display: flex; flex-direction: column;
-      gap: 16px; z-index: 20; transform: translateX(-100%); transition: transform 0.25s ease; overflow-y: auto;
-    }
+    .msg { display: flex; flex-direction: column; gap: 8px; }
+    .msg-user { align-self: flex-end; background: var(--surface-alt); border: 1px solid var(--border); padding: 12px 16px; border-radius: 18px 18px 4px 18px; max-width: 82%; font-size: 16px; line-height: 1.45; }
+    .msg-nova { align-self: flex-start; width: 100%; display: flex; flex-direction: column; gap: 10px; }
+    .nova-header { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--lime-bright); }
+    .nova-body { font-size: 17px; line-height: 1.6; color: var(--text); white-space: pre-wrap; }
+    .gen-image { width: 100%; max-width: 360px; border-radius: 14px; border: 1px solid var(--border); margin-top: 4px; }
+    .code-card { background: #050507; border: 1px solid #27272a; border-radius: 12px; overflow: hidden; margin: 6px 0; }
+    .code-top { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: #141418; border-bottom: 1px solid #27272a; font-size: 12px; color: var(--lime-bright); }
+    .copy-code-btn { background: transparent; border: 1px solid var(--lime); color: var(--lime-bright); padding: 3px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; }
+    pre { padding: 14px; overflow-x: auto; font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: #e4e4e7; line-height: 1.45; user-select: text; -webkit-user-select: text; }
+    .loader-row { display: none; align-items: center; gap: 10px; color: var(--lime-bright); font-size: 14px; font-weight: 500; }
+    .loader-row.active { display: flex; }
+    .bottom-bar { padding: 12px 18px 22px 18px; border-top: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .input-shell { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 820px; background: var(--surface); border: 1px solid var(--border); border-radius: 26px; padding: 6px 8px 6px 16px; }
+    .chat-input { flex: 1; background: transparent; border: none; color: var(--text); font-size: 16px; outline: none; }
+    .round-btn { width: 40px; height: 40px; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; background: var(--surface-alt); color: var(--text); }
+    .mic-active { background: #ef4444 !important; color: #fff !important; }
+    .send-lime { background: var(--lime); color: #09090b; }
+    .status-line { font-size: 12px; color: var(--subtext); }
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; z-index: 15; }
+    .backdrop.open { display: block; }
+    .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 290px; background: var(--surface); border-right: 1px solid var(--border); padding: 24px 18px; display: flex; flex-direction: column; gap: 16px; z-index: 20; transform: translateX(-100%); transition: transform 0.25s ease; overflow-y: auto; }
     .drawer.open { transform: translateX(0); }
-    .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--subtext); font-weight: 600; }
-    .menu-item {
-      display: flex; align-items: center; justify-content: space-between; padding: 12px 14px;
-      border-radius: 14px; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      font-size: 15px; font-weight: 500; cursor: pointer;
-    }
-    .menu-item.active-user {
-      border-color: #9b72cb;
-      background: linear-gradient(135deg, rgba(66,133,244,0.14), rgba(155,114,203,0.14));
-    }
-    .add-user-row { display: flex; gap: 8px; }
-    .small-input { flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; outline: none; }
-    .gem-btn {
-      padding: 10px 16px; border-radius: 12px; border: none; color: #fff; font-weight: 600; font-size: 14px; cursor: pointer;
-      background: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);
-    }
-    .modal { position: fixed; inset: 0; background: var(--bg); padding: 26px 24px; display: none; flex-direction: column; gap: 14px; z-index: 25; overflow-y: auto; }
+    .sec-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--subtext); font-weight: 600; }
+    .menu-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); color: var(--text); font-size: 14px; cursor: pointer; }
+    .menu-row.active-u { border-color: var(--lime); background: var(--lime-glow); }
+    .modal { position: fixed; inset: 0; background: var(--bg); padding: 24px; display: none; flex-direction: column; gap: 14px; z-index: 25; overflow-y: auto; }
     .modal.open { display: flex; }
-    select, textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 15px; }
+    select, textarea, .txt-box { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 15px; outline: none; }
     textarea { height: 90px; resize: none; }
-    .btn-danger { padding: 12px; border-radius: 24px; border: 1px solid #d96570; background: transparent; color: #d96570; font-size: 14px; cursor: pointer; }
+    .lime-cta { padding: 14px; border-radius: 14px; border: none; background: var(--lime); color: #09090b; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .danger-cta { padding: 12px; border-radius: 14px; border: 1px solid #ef4444; background: transparent; color: #ef4444; font-size: 14px; cursor: pointer; }
   </style>
 </head>
 <body id="appBody">
   <div class="header">
     <div class="header-left">
       <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
       <div class="brand">
-        <svg class="sparkle" viewBox="0 0 24 24">
-          <defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4285f4"/><stop offset="50%" stop-color="#9b72cb"/><stop offset="100%" stop-color="#d96570"/></linearGradient></defs>
-          <path fill="url(#g)" d="M12 1C12 7.5 16.5 12 23 12C16.5 12 12 16.5 12 23C12 16.5 7.5 12 1 12C7.5 12 12 7.5 12 1Z"/>
-        </svg>
-        <span>Gemini</span>
-        <span class="clock" id="liveClock"></span>
+        <div class="nova-logo-wrap">
+          <svg width="20" height="20" viewBox="0 0 100 100" fill="currentColor">
+            <polygon points="50,8 86,28 86,38 50,18 14,38 14,28"/><polygon points="16,38 26,44 26,76 16,66"/><polygon points="84,38 74,44 74,76 84,66"/><polygon points="34,46 44,51 44,74 50,80 56,74 56,51 66,46 66,78 50,92 34,78"/><polygon points="20,76 34,88 44,92 28,92 14,82"/><polygon points="80,76 66,88 56,92 72,92 86,82"/>
+          </svg>
+        </div>
+        <span>Nova AI</span>
+        <span class="badge" id="modelBadge">Fast</span>
       </div>
     </div>
     <div class="header-right">
@@ -155,129 +125,127 @@
         <span id="activeUserLabel">Jack</span>
       </button>
       <button class="icon-btn" onclick="openSettings()" aria-label="Settings">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
     </div>
   </div>
 
-  <div class="main-area">
-    <div id="welcomeBox">
-      <div class="greeting" id="greetingTitle">Hello, Jack</div>
-      <div class="sub-greeting">How can I help you today?</div>
+  <div class="chat-feed" id="chatFeed">
+    <div class="welcome-screen" id="welcomeScreen">
+      <div class="hero-star">
+        <svg width="34" height="34" viewBox="0 0 100 100" fill="currentColor">
+          <polygon points="50,8 86,28 86,38 50,18 14,38 14,28"/><polygon points="16,38 26,44 26,76 16,66"/><polygon points="84,38 74,44 74,76 84,66"/><polygon points="34,46 44,51 44,74 50,80 56,74 56,51 66,46 66,78 50,92 34,78"/><polygon points="20,76 34,88 44,92 28,92 14,82"/><polygon points="80,76 66,88 56,92 72,92 86,82"/>
+        </svg>
+      </div>
+      <div class="welcome-title" id="welcomeTitle">Welcome back, Jack</div>
+      <div class="welcome-sub">Ask anything, generate photos, write code, or plan your day.</div>
+      <div class="quick-pills">
+        <button class="pill-btn" onclick="quickAsk('Generate a photo of a futuristic lime green sports car')">Generate photo</button>
+        <button class="pill-btn" onclick="quickAsk('Write a Python calculator script')">Write code</button>
+        <button class="pill-btn" onclick="quickAsk('Give me a quick pasta recipe')">Food recipe</button>
+      </div>
     </div>
-    <div class="loader-box" id="loaderBox">
-      <svg class="big-star" viewBox="0 0 24 24"><path fill="url(#g)" d="M12 1C12 7.5 16.5 12 23 12C16.5 12 12 16.5 12 23C12 16.5 7.5 12 1 12C7.5 12 12 7.5 12 1Z"/></svg>
-      <span class="loader-label">Gemini is thinking...</span>
-    </div>
-    <div class="result-box" id="resultBox">
-      <img class="visual-card" id="visualCard" alt="" />
-      <div class="response-text" id="display"></div>
+
+    <div class="loader-row" id="loaderRow">
+      <svg class="spin-star" width="20" height="20" viewBox="0 0 24 24" fill="#a3e635">
+        <path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"/>
+      </svg>
+      <span>Nova is generating...</span>
     </div>
   </div>
 
-  <div class="bottom-dock">
-    <div class="wave"></div>
-    <div class="status-pill" id="status">Tap microphone to talk</div>
-    <div class="type-bar" id="typeBar">
-      <input type="text" class="type-input" id="textPrompt" placeholder="Ask Gemini..." />
-      <button class="send-btn" onclick="sendTyped()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+  <div class="bottom-bar">
+    <div class="input-shell">
+      <input type="text" class="chat-input" id="textPrompt" placeholder="Ask Nova AI, request code, or generate a photo..." onkeydown="if(event.key==='Enter') sendTyped()" />
+      <button class="round-btn" id="micBtn" onclick="toggleListen()" aria-label="Voice">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <button class="round-btn" onclick="stopSpeaking()" aria-label="Stop Voice">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      </button>
+      <button class="round-btn send-lime" onclick="sendTyped()" aria-label="Send">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
     </div>
-    <div class="controls">
-      <button class="icon-btn" onclick="toggleTypeBar()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6.01" y2="8"/><line x1="10" y1="8" x2="10.01" y2="8"/><line x1="14" y1="8" x2="14.01" y2="8"/><line x1="18" y1="8" x2="18.01" y2="8"/><line x1="8" y1="16" x2="16" y2="16"/></svg></button>
-      <button class="mic-btn" onclick="toggleListen()"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
-      <button class="icon-btn" onclick="stopSpeaking()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
-    </div>
+    <div class="status-line" id="status">Ready • Tap mic to speak or type above</div>
   </div>
 
-  <!-- Slide-Out Menu Drawer -->
-  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
-  <div class="drawer" id="menuDrawer">
+  <div class="backdrop" id="backdrop" onclick="closeDrawer()"></div>
+  <div class="drawer" id="drawer">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <span style="font-size:18px;font-weight:600;">Menu</span>
+      <span style="font-size:17px;font-weight:600;">Nova Menu</span>
       <button class="icon-btn" onclick="closeDrawer()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
-
-    <div class="section-title">Display</div>
-    <button class="menu-item" onclick="toggleFullscreen()">
+    <div class="sec-label">Screen</div>
+    <button class="menu-row" onclick="toggleFullscreen()">
       <span id="fsLabel">Enter Fullscreen</span>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
     </button>
-
-    <div class="section-title">Users</div>
+    <div class="sec-label">Users</div>
     <div id="userList" style="display:flex;flex-direction:column;gap:8px;"></div>
-
-    <div class="add-user-row">
-      <input type="text" class="small-input" id="newUserName" placeholder="New user name..." />
-      <button class="gem-btn" onclick="addUser()">Add</button>
+    <div style="display:flex;gap:8px;">
+      <input type="text" class="txt-box" style="padding:10px;" id="newUserName" placeholder="Add user..." />
+      <button class="lime-cta" style="padding:10px 14px;" onclick="addUser()">Add</button>
     </div>
   </div>
 
-  <!-- Settings Modal -->
   <div class="modal" id="settingsModal">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h2 style="font-size:22px;font-weight:500;">Settings</h2>
-      <button class="icon-btn" onclick="saveSettings()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <h2 style="font-size:20px;font-weight:600;">Nova Settings</h2>
+      <button class="icon-btn" onclick="saveSettings()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
-
-    <div class="section-title">Theme</div>
+    <div class="sec-label">Appearance</div>
     <select id="themeSelect">
-      <option value="dark">Gemini Dark Mode</option>
-      <option value="light">Gemini Light Mode</option>
+      <option value="dark">Nova Dark (OLED Lime)</option>
+      <option value="light">Nova Light</option>
     </select>
-
-    <div class="section-title">AI Model</div>
+    <div class="sec-label">Model</div>
     <select id="modelSelect">
-      <option value="openai">Gemini Fast (Everyday Voice & Chat)</option>
-      <option value="openai-large">Gemini Pro (Deep Reasoning & Complex Tasks)</option>
-      <option value="searchgpt">Gemini Web Search (Live Info & Recipes)</option>
+      <option value="openai">Nova Fast (Everyday Voice & Chat)</option>
+      <option value="openai-large">Nova Pro (Advanced Coding & Reasoning)</option>
+      <option value="searchgpt">Nova Live Search (Web & Recipes)</option>
     </select>
-
-    <div class="section-title" id="memoryOwnerLabel">Saved Memories</div>
-    <textarea id="memoryInput" placeholder="Things Gemini remembers for this user..."></textarea>
-
-    <button class="gem-btn" style="padding:14px;border-radius:24px;font-size:16px;" onclick="saveSettings()">Save & Close</button>
-    <button class="btn-danger" onclick="clearChat()">Clear Chat for Current User</button>
+    <div class="sec-label" id="memLabel">Saved Memories</div>
+    <textarea id="memoryInput" placeholder="Facts Nova remembers for this user..."></textarea>
+    <button class="lime-cta" onclick="saveSettings()">Save & Close</button>
+    <button class="danger-cta" onclick="clearChat()">New Chat / Clear History</button>
   </div>
   <script>
     var appBody = document.getElementById("appBody");
-    var display = document.getElementById("display");
-    var welcomeBox = document.getElementById("welcomeBox");
-    var greetingTitle = document.getElementById("greetingTitle");
+    var chatFeed = document.getElementById("chatFeed");
+    var welcomeScreen = document.getElementById("welcomeScreen");
+    var welcomeTitle = document.getElementById("welcomeTitle");
     var activeUserLabel = document.getElementById("activeUserLabel");
-    var loaderBox = document.getElementById("loaderBox");
-    var resultBox = document.getElementById("resultBox");
-    var visualCard = document.getElementById("visualCard");
+    var modelBadge = document.getElementById("modelBadge");
+    var loaderRow = document.getElementById("loaderRow");
     var statusEl = document.getElementById("status");
-    var menuDrawer = document.getElementById("menuDrawer");
-    var drawerBackdrop = document.getElementById("drawerBackdrop");
+    var textPrompt = document.getElementById("textPrompt");
+    var micBtn = document.getElementById("micBtn");
+    var drawer = document.getElementById("drawer");
+    var backdrop = document.getElementById("backdrop");
     var userList = document.getElementById("userList");
     var newUserName = document.getElementById("newUserName");
     var fsLabel = document.getElementById("fsLabel");
     var modal = document.getElementById("settingsModal");
     var themeSelect = document.getElementById("themeSelect");
     var modelSelect = document.getElementById("modelSelect");
-    var memoryOwnerLabel = document.getElementById("memoryOwnerLabel");
+    var memLabel = document.getElementById("memLabel");
     var memoryInput = document.getElementById("memoryInput");
-    var liveClock = document.getElementById("liveClock");
-    var typeBar = document.getElementById("typeBar");
-    var textPrompt = document.getElementById("textPrompt");
 
     var isListening = false, transcript = "", chatHistory = [], recognition = null;
-    var users = JSON.parse(localStorage.getItem("gem_users") || '["Jack"]');
-    var currentUser = localStorage.getItem("gem_current_user") || users[0] || "Jack";
-
-    setInterval(function() {
-      liveClock.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    }, 1000);
+    var users = JSON.parse(localStorage.getItem("nova_users") || '["Jack"]');
+    var currentUser = localStorage.getItem("nova_user") || users[0] || "Jack";
 
     function applyState() {
-      greetingTitle.textContent = "Hello, " + currentUser;
+      welcomeTitle.textContent = "Welcome back, " + currentUser;
       activeUserLabel.textContent = currentUser;
-      var theme = localStorage.getItem("gem_theme") || "dark";
+      var theme = localStorage.getItem("nova_theme") || "dark";
       themeSelect.value = theme;
       if (theme === "light") appBody.classList.add("light-mode");
       else appBody.classList.remove("light-mode");
-      modelSelect.value = localStorage.getItem("gem_model") || "openai";
+      var m = localStorage.getItem("nova_model") || "openai";
+      modelSelect.value = m;
+      modelBadge.textContent = m === "openai-large" ? "Pro" : (m === "searchgpt" ? "Search" : "Fast");
       renderUsers();
     }
     applyState();
@@ -286,45 +254,39 @@
       userList.innerHTML = "";
       for (var i = 0; i < users.length; i++) {
         (function(u) {
-          var btn = document.createElement("div");
-          btn.className = "menu-item" + (u === currentUser ? " active-user" : "");
-          btn.innerHTML = "<span>" + u + "</span><span style='font-size:12px;color:#9b72cb;'>" + (u === currentUser ? "Active" : "Switch") + "</span>";
-          btn.onclick = function() { switchUser(u); };
-          userList.appendChild(btn);
+          var row = document.createElement("div");
+          row.className = "menu-row" + (u === currentUser ? " active-u" : "");
+          row.innerHTML = "<span>" + u + "</span><span style='font-size:12px;color:#84cc16;'>" + (u === currentUser ? "Active" : "Switch") + "</span>";
+          row.onclick = function() { switchUser(u); };
+          userList.appendChild(row);
         })(users[i]);
       }
     }
 
     function addUser() {
-      var name = newUserName.value.trim();
-      if (!name) return;
-      if (users.indexOf(name) === -1) {
-        users.push(name);
-        localStorage.setItem("gem_users", JSON.stringify(users));
-      }
+      var n = newUserName.value.trim();
+      if (!n) return;
+      if (users.indexOf(n) === -1) { users.push(n); localStorage.setItem("nova_users", JSON.stringify(users)); }
       newUserName.value = "";
-      switchUser(name);
+      switchUser(n);
     }
 
     function switchUser(name) {
       currentUser = name;
-      localStorage.setItem("gem_current_user", currentUser);
-      chatHistory = [];
-      resultBox.classList.remove("active");
-      visualCard.classList.remove("visible");
-      welcomeBox.style.display = "block";
+      localStorage.setItem("nova_user", currentUser);
+      clearChat();
       applyState();
       closeDrawer();
     }
 
-    function openDrawer() { renderUsers(); menuDrawer.classList.add("open"); drawerBackdrop.classList.add("open"); }
-    function closeDrawer() { menuDrawer.classList.remove("open"); drawerBackdrop.classList.remove("open"); }
+    function openDrawer() { renderUsers(); drawer.classList.add("open"); backdrop.classList.add("open"); }
+    function closeDrawer() { drawer.classList.remove("open"); backdrop.classList.remove("open"); }
 
     function toggleFullscreen() {
-      var doc = document.documentElement;
+      var d = document.documentElement;
       if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        if (doc.requestFullscreen) doc.requestFullscreen();
-        else if (doc.webkitRequestFullscreen) doc.webkitRequestFullscreen();
+        if (d.requestFullscreen) d.requestFullscreen();
+        else if (d.webkitRequestFullscreen) d.webkitRequestFullscreen();
         fsLabel.textContent = "Exit Fullscreen";
       } else {
         if (document.exitFullscreen) document.exitFullscreen();
@@ -335,32 +297,26 @@
     }
 
     function openSettings() {
-      memoryOwnerLabel.textContent = "Saved Memories for " + currentUser;
-      memoryInput.value = localStorage.getItem("gem_mem_" + currentUser) || "";
+      memLabel.textContent = "Saved Memories for " + currentUser;
+      memoryInput.value = localStorage.getItem("nova_mem_" + currentUser) || "";
       applyState();
       modal.classList.add("open");
     }
 
     function saveSettings() {
-      localStorage.setItem("gem_theme", themeSelect.value);
-      localStorage.setItem("gem_model", modelSelect.value);
-      localStorage.setItem("gem_mem_" + currentUser, memoryInput.value.trim());
+      localStorage.setItem("nova_theme", themeSelect.value);
+      localStorage.setItem("nova_model", modelSelect.value);
+      localStorage.setItem("nova_mem_" + currentUser, memoryInput.value.trim());
       applyState();
       modal.classList.remove("open");
-      statusEl.textContent = "Tap microphone to talk";
     }
 
     function clearChat() {
       chatHistory = [];
-      resultBox.classList.remove("active");
-      visualCard.classList.remove("visible");
-      welcomeBox.style.display = "block";
+      var msgs = chatFeed.querySelectorAll(".msg");
+      for (var i = 0; i < msgs.length; i++) msgs[i].remove();
+      welcomeScreen.style.display = "flex";
       modal.classList.remove("open");
-    }
-
-    function toggleTypeBar() {
-      typeBar.classList.toggle("open");
-      if (typeBar.classList.contains("open")) textPrompt.focus();
     }
 
     function unlockSpeech() {
@@ -372,26 +328,27 @@
 
     function stopSpeaking() {
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      appBody.classList.remove("speaking");
-      statusEl.textContent = "Tap microphone to talk";
+      statusEl.textContent = "Ready • Tap mic to speak or type above";
     }
+
+    function quickAsk(txt) { unlockSpeech(); addUserBubble(txt); askNova(txt); }
 
     function sendTyped() {
       var val = textPrompt.value.trim();
       if (!val) return;
       unlockSpeech();
       textPrompt.value = "";
-      typeBar.classList.remove("open");
-      showUserText(val);
-      askAI(val);
+      addUserBubble(val);
+      askNova(val);
     }
 
-    function showUserText(txt) {
-      welcomeBox.style.display = "none";
-      loaderBox.classList.remove("active");
-      visualCard.classList.remove("visible");
-      resultBox.classList.add("active");
-      display.textContent = txt;
+    function addUserBubble(txt) {
+      welcomeScreen.style.display = "none";
+      var div = document.createElement("div");
+      div.className = "msg msg-user";
+      div.textContent = txt;
+      chatFeed.insertBefore(div, loaderRow);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
     }
 
     var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -404,19 +361,21 @@
           var t = "";
           for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
           transcript = t;
-          showUserText(transcript);
+          textPrompt.value = transcript;
         };
         recognition.onerror = function() {
           isListening = false;
-          appBody.classList.remove("listening");
-          statusEl.textContent = "Tap keyboard below to type";
+          micBtn.classList.remove("mic-active");
+          statusEl.textContent = "Mic unavailable here • Type in box above";
         };
         recognition.onend = function() {
           if (isListening) {
             isListening = false;
-            appBody.classList.remove("listening");
-            if (transcript.trim()) askAI(transcript.trim());
-            else statusEl.textContent = "Tap microphone to talk";
+            micBtn.classList.remove("mic-active");
+            var spoken = textPrompt.value.trim();
+            textPrompt.value = "";
+            if (spoken) { addUserBubble(spoken); askNova(spoken); }
+            else statusEl.textContent = "Ready • Tap mic to speak or type above";
           }
         };
       } catch (e) { recognition = null; }
@@ -424,85 +383,146 @@
 
     function toggleListen() {
       unlockSpeech();
-      appBody.classList.remove("speaking");
-      if (!recognition) { toggleTypeBar(); return; }
+      if (!recognition) { textPrompt.focus(); return; }
       if (isListening) { recognition.stop(); }
       else {
         transcript = "";
-        showUserText("Listening...");
-        statusEl.textContent = "Listening... Tap mic when done";
+        textPrompt.value = "";
+        statusEl.textContent = "Listening... Tap mic again when done";
         isListening = true;
-        appBody.classList.add("listening");
+        micBtn.classList.add("mic-active");
         try { recognition.start(); }
-        catch (err) { isListening = false; appBody.classList.remove("listening"); toggleTypeBar(); }
+        catch (err) { isListening = false; micBtn.classList.remove("mic-active"); textPrompt.focus(); }
       }
     }
 
-    async function askAI(prompt) {
-      statusEl.textContent = "Thinking...";
+    async function askNova(prompt) {
+      statusEl.textContent = "Nova is thinking...";
       appBody.classList.add("thinking");
-      welcomeBox.style.display = "none";
-      resultBox.classList.remove("active");
-      loaderBox.classList.add("active");
+      loaderRow.classList.add("active");
+      chatFeed.scrollTop = chatFeed.scrollHeight;
 
-      var savedMemory = localStorage.getItem("gem_mem_" + currentUser) || "None yet.";
-      var chosenModel = localStorage.getItem("gem_model") || "openai";
-      var sys = "You are Gemini, a smart voice assistant talking to " + currentUser + ". Current time: " + new Date().toString() + ". Saved facts for " + currentUser + ": " + savedMemory + ". Never use emojis, asterisks, hashtags, or bullets. Keep answers concise and natural. If asked about food, recipes, animals, or places, end with [IMAGE: short English search term]. If asked to remember something, end with [SAVE_MEMORY: fact].";
+      var mem = localStorage.getItem("nova_mem_" + currentUser) || "None yet.";
+      var model = localStorage.getItem("nova_model") || "openai";
+      var tick = String.fromCharCode(96, 96, 96);
+      var sys = "You are Nova AI, a smart, helpful assistant talking to " + currentUser + ". Time: " + new Date().toString() + ". Saved facts: " + mem + ". Never use emojis. When writing code, wrap it cleanly in " + tick + ". When asked to generate/draw a photo OR when discussing a specific food, recipe, animal, or place, include [IMAGE: detailed English image prompt] at the end. When asked to remember something, include [SAVE_MEMORY: fact] at the end.";
 
       chatHistory.push({ role: "user", content: prompt });
       if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
 
       try {
-        var textUrl = "https" + "://text.pollinations" + ".ai/openai";
-        var res = await fetch(textUrl, {
+        var u = "https" + "://text.pollinations" + ".ai/openai";
+        var res = await fetch(u, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ model: chosenModel, messages: [{ role: "system", content: sys }].concat(chatHistory) })
+          body: JSON.stringify({ model: model, messages: [{ role: "system", content: sys }].concat(chatHistory) })
         });
         var data = await res.json();
-        var reply = data.choices[0].message.content || "Sorry, I could not get an answer.";
+        var reply = data.choices[0].message.content || "Sorry, I could not generate a response.";
 
-        var mem = reply.match(/\[SAVE_MEMORY:\s*(.*?)\]/i);
-        if (mem) {
-          var prev = localStorage.getItem("gem_mem_" + currentUser) || "";
-          localStorage.setItem("gem_mem_" + currentUser, prev ? prev + "\n- " + mem[1] : "- " + mem[1]);
-          reply = reply.replace(mem[0], "").trim();
+        var memMatch = reply.match(/\[SAVE_MEMORY:\s*(.*?)\]/i);
+        if (memMatch) {
+          var prev = localStorage.getItem("nova_mem_" + currentUser) || "";
+          localStorage.setItem("nova_mem_" + currentUser, prev ? prev + "\n- " + memMatch[1] : "- " + memMatch[1]);
+          reply = reply.replace(memMatch[0], "").trim();
         }
 
-        var img = reply.match(/\[IMAGE:\s*(.*?)\]/i);
-        if (img) {
-          var imgBase = "https" + "://image.pollinations" + ".ai/prompt/";
-          visualCard.src = imgBase + encodeURIComponent(img[1]) + "?width=640&height=360&nologo=true";
-          visualCard.classList.add("visible");
-          reply = reply.replace(img[0], "").trim();
-        } else { visualCard.classList.remove("visible"); }
+        var imgUrl = "";
+        var imgMatch = reply.match(/\[IMAGE:\s*(.*?)\]/i);
+        if (imgMatch) {
+          var base = "https" + "://image.pollinations" + ".ai/prompt/";
+          imgUrl = base + encodeURIComponent(imgMatch[1]) + "?width=640&height=420&nologo=true";
+          reply = reply.replace(imgMatch[0], "").trim();
+        }
 
-        reply = reply.replace(/[*#_]/g, "").trim();
         chatHistory.push({ role: "assistant", content: reply });
-appBody.classList.remove("thinking");
-loaderBox.classList.remove("active");
-resultBox.classList.add("active");
-display.textContent = reply;
-speak(reply);
-} catch (err) {
-appBody.classList.remove("thinking");
-loaderBox.classList.remove("active");
-resultBox.classList.add("active");
-display.textContent = "Connection error. Check Wi-Fi.";
-statusEl.textContent = "Tap microphone to talk";
-}
-}
-function speak(text) {
-if (!("speechSynthesis" in window)) return;
-window.speechSynthesis.cancel();
-statusEl.textContent = "Speaking...";
-appBody.classList.add("speaking");
-var u = new SpeechSynthesisUtterance(text);
-u.lang = "en-US";
-u.onend = function() { appBody.classList.remove("speaking"); statusEl.textContent = "Tap microphone to talk"; };
-u.onerror = function() { appBody.classList.remove("speaking"); statusEl.textContent = "Tap microphone to talk"; };
-window.speechSynthesis.speak(u);
-}
+        renderNovaBubble(reply, imgUrl);
+      } catch (e) {
+        renderNovaBubble("Connection error. Please check your Wi-Fi.", "");
+      }
+      appBody.classList.remove("thinking");
+      loaderRow.classList.remove("active");
+    }
+
+    function renderNovaBubble(rawText, imgUrl) {
+      var wrap = document.createElement("div");
+      wrap.className = "msg msg-nova";
+      var head = document.createElement("div");
+      head.className = "nova-header";
+    function renderNovaBubble(rawText, imgUrl) {
+      var wrap = document.createElement("div");
+      wrap.className = "msg msg-nova";
+      var head = document.createElement("div");
+      head.className = "nova-header";
+      head.textContent = "Nova AI";
+      wrap.appendChild(head);
+
+      var tick = String.fromCharCode(96, 96, 96);
+      var parts = rawText.split(tick);
+      var spokenParts = [];
+
+      for (var i = 0; i < parts.length; i++) {
+        if (i % 2 === 0) {
+          var clean = parts[i].replace(/[*#]/g, "").trim();
+          if (clean) {
+            var p = document.createElement("div");
+            p.className = "nova-body";
+            p.textContent = clean;
+            wrap.appendChild(p);
+            spokenParts.push(clean);
+          }
+        } else {
+          var codeLines = parts[i].split("\n");
+          var lang = codeLines[0].trim() || "code";
+          var codeBody = codeLines.slice(1).join("\n").trim() || parts[i].trim();
+          var card = document.createElement("div");
+          card.className = "code-card";
+          var top = document.createElement("div");
+          top.className = "code-top";
+          top.textContent = lang + " ";
+          var cBtn = document.createElement("button");
+          cBtn.className = "copy-code-btn";
+          cBtn.textContent = "Copy code";
+          (function(txt, btn) {
+            btn.onclick = function() {
+              navigator.clipboard.writeText(txt);
+              btn.textContent = "Copied";
+              setTimeout(function() { btn.textContent = "Copy code"; }, 1500);
+            };
+          })(codeBody, cBtn);
+          top.appendChild(cBtn);
+          var pre = document.createElement("pre");
+          pre.textContent = codeBody;
+          card.appendChild(top);
+          card.appendChild(pre);
+          wrap.appendChild(card);
+        }
+      }
+
+      if (imgUrl) {
+        var img = document.createElement("img");
+        img.className = "gen-image";
+        img.src = imgUrl;
+        wrap.appendChild(img);
+      }
+
+      chatFeed.insertBefore(wrap, loaderRow);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+      var toSpeak = spokenParts.join(" ");
+      if (toSpeak) speak(toSpeak);
+      else statusEl.textContent = "Ready • Tap mic to speak or type above";
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      statusEl.textContent = "Speaking...";
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.onend = function() { statusEl.textContent = "Ready • Tap mic to speak or type above"; };
+      u.onerror = function() { statusEl.textContent = "Ready • Tap mic to speak or type above"; };
+      window.speechSynthesis.speak(u);
+    }
   </script>
 </body>
 </html>
